@@ -1230,34 +1230,44 @@ class Arabic
      * @author Khaled Al-Sham'aa <khaled@ar-php.org>
      */
     public function strtotime($text, $now)
-    {
-        $this->arStrToTimeInit();
-        $int = 0;
+	{
+		$this->arStrToTimeInit();
 
-        for ($i = 0; $i < 12; $i++) {
-            if (strpos($text, $this->hj[$i]) > 0) {
-                preg_match('/.*(\d{1,2}).*(\d{4}).*/', $text, $matches);
+		foreach ($this->hj as $i => $monthName) {
+			if (strpos($text, $monthName) === false) {
+				continue;
+			}
 
-                $fix  = $this->mktimeCorrection($i + 1, (int)$matches[2]);
-                $int  = $this->mktime(0, 0, 0, $i + 1, (int)$matches[1], (int)$matches[2], $fix);
-                $temp = null;
+			$dateText   = str_replace($this->numeralHindu, $this->numeralArabic, $text);
+			$dateText   = str_replace($this->numeralPersian, $this->numeralArabic, $dateText);
+			$month      = preg_quote($monthName, '~');
+			$day        = '(?<![0-9])([0-9]{1,2})(?![0-9])';
+			$year       = '([0-9]{4})(?![0-9])';
+			$dayFirst   = '~' . $day . '[^0-9]*' . $month . '[^0-9]*' . $year . '~u';
+			$monthFirst = '~' . $month . '[^0-9]*' . $day . '[^0-9]+' . $year . '~u';
 
-                break;
-            }
-        }
+			if (!preg_match($dayFirst, $dateText, $match) &&
+				!preg_match($monthFirst, $dateText, $match)) {
+				return false;
+			}
 
-        if ($int == 0) {
-            $text = preg_replace($this->strToTimePatterns, $this->strToTimeReplacements, $text);
-            $text = str_replace($this->strToTimeSearch, $this->strToTimeReplace, $text);
+			$d = (int)$match[1];
+			$y = (int)$match[2];
+			if ($d < 1 || $d > 30) {
+				return false;
+			}
 
-            $pattern = '[ابتثجحخدذرزسشصضطظعغفقكلمنهوي]';
-            $text    = preg_replace("/$pattern/", '', $text);
+			$fix = $this->mktimeCorrection($i + 1, $y);
+			return $this->mktime(0, 0, 0, $i + 1, $d, $y, $fix);
+		}
 
-            $int = strtotime($text, $now);
-        }
+		$text    = preg_replace($this->strToTimePatterns, $this->strToTimeReplacements, $text);
+		$text    = str_replace($this->strToTimeSearch, $this->strToTimeReplace, $text);
+		$pattern = '[ابتثجحخدذرزسشصضطظعغفقكلمنهوي]';
+		$text    = preg_replace("/$pattern/", '', $text);
 
-        return $int;
-    }
+		return strtotime($text, $now);
+	}
 
     /////////////////////////////////////// Mktime ////////////////////////////////////////////////
 
