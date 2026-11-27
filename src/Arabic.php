@@ -490,11 +490,38 @@ class Arabic
 	 */
 	private function ___cacheKey($type, $realPath)
 	{
+		$stampPath = strncmp($realPath, 'phar://', 7) === 0 ? \Phar::running(false) : $realPath;
 		return hash(
 			'sha256',
 			'arphp:' . $this->version . ':' . $type . ':' .
-			$realPath . ':' . filemtime($realPath)
+			$realPath . ':' . filemtime($stampPath)
 		);
+	}
+
+	private function ___resourcePath($name)
+	{
+		if (!is_string($name) || !preg_match('/\A[A-Za-z0-9_-]+\.(?:txt|json)\z/', $name)) {
+			throw new \InvalidArgumentException('Invalid resource name.');
+		}
+
+		if (strncmp(__DIR__, 'phar://', 7) === 0) {
+			$path = __DIR__ . '/data/' . $name;
+		} else {
+			$base = realpath(__DIR__ . '/data');
+			if ($base === false) {
+				throw new \RuntimeException('Missing Ar-PHP data directory.');
+			}
+			$prefix = $base . DIRECTORY_SEPARATOR;
+			$path = realpath($prefix . $name);
+			if ($path === false || strpos($path, $prefix) !== 0) {
+				throw new \RuntimeException('Invalid resource path: ' . $name);
+			}
+		}
+
+		if (!is_file($path)) {
+			throw new \RuntimeException('Missing resource: ' . $name);
+		}
+		return $path;
 	}
    
     private function ___raw($relativePath)
@@ -504,19 +531,8 @@ class Arabic
             return (string) $this->___resCache[$key];
         }
 
-        $relativePath = ltrim(str_replace(array('\\', '..'), array('/', ''), $relativePath), '/');
-        $base = __DIR__ . DIRECTORY_SEPARATOR . 'data';
-        $full = $base . DIRECTORY_SEPARATOR . $relativePath;
+		$real = $this->___resourcePath($relativePath);
 
-        $real = @realpath($full);
-        $baseReal = @realpath($base);
-        if ($baseReal === false) { $baseReal = $base; }
-
-        if ($real === false || !is_file($real) || strpos($real, $baseReal) !== 0) {
-            throw new \RuntimeException("Resource not found: " . $full);
-        }
-
-        // ---- PSR-16 LOOKUP (raw) ----------------------------------------------
         $rawCacheKey = $this->___cacheKey('raw', $real);
         if ($this->___psr16) {
             try {
@@ -553,12 +569,7 @@ class Arabic
             return (array) $this->___resCache[$key];
         }
 
-        // Use raw() path/mtime for invalidation
-        $relativePath = ltrim(str_replace(array('\\', '..'), array('/', ''), $relativePath), '/');
-        $base = __DIR__ . DIRECTORY_SEPARATOR . 'data';
-        $full = $base . DIRECTORY_SEPARATOR . $relativePath;
-        $real = @realpath($full);
-        if ($real === false) { throw new \RuntimeException("Resource not found: " . $full); }
+		$real = $this->___resourcePath($relativePath);
 
         $jsonCacheKey = $this->___cacheKey('json', $real);
         if ($this->___psr16) {
@@ -593,11 +604,7 @@ class Arabic
             return (array) $this->___resCache[$key];
         }
 
-        $relativePath = ltrim(str_replace(array('\\', '..'), array('/', ''), $relativePath), '/');
-        $base = __DIR__ . DIRECTORY_SEPARATOR . 'data';
-        $full = $base . DIRECTORY_SEPARATOR . $relativePath;
-        $real = @realpath($full);
-        if ($real === false) { throw new \RuntimeException("Resource not found: " . $full); }
+		$real = $this->___resourcePath($relativePath);
 
         $linesCacheKey = $this->___cacheKey('lines', $real);
         if ($this->___psr16) {
