@@ -4493,7 +4493,7 @@ class Arabic
             $cDec = $ascii[$i + 1];
 
             if ($html == true) {
-                if ($cDec == 60 && $ascii[$i + 2] != 32) {
+				if ($cDec == 60 && isset($ascii[$i + 2]) && $ascii[$i + 2] != 32) {
                     $htmlFlag = true;
                 } elseif ($htmlFlag == true && $cDec == 62) {
                     $htmlFlag = false;
@@ -4526,7 +4526,7 @@ class Arabic
                         $arFlag  = true;
                         // include the previous open bracket ( if it is exists
                         $sp = strlen(rtrim(substr($str, 0, $i - 1))) - 1;
-                        if ($str[$sp] == '(') {
+						if ($sp >= 0 && $str[$sp] == '(') {
                             $arRef[] = $sp;
                         } else {
                             $arRef[] = $i - 1;
