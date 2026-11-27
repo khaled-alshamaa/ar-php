@@ -5608,7 +5608,7 @@ class Arabic
         $score  = $this->arSimilarityScore($string1, $string2);
 		
 		// Self-comparisons are needed only to calculate the percentage.
-		if ($percent !== null) {
+		if (func_num_args() >= 3) {
 			$score1 = $this->arSimilarityScore($string1, $string1);
 			$score2 = $this->arSimilarityScore($string2, $string2);
 
