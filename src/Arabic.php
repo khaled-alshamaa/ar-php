@@ -4099,6 +4099,7 @@ class Arabic
     public function arSummary($str, $keywords, $int, $mode, $output)
     {
         $this->arSummaryInit();
+        $str = strip_tags($str);
 
         preg_match_all("/[^\.\n\،\؛\,\;](.+?)[\.\n\،\؛\,\;]/u", $str, $sentences);
         $_sentences = $sentences[0];
@@ -4116,7 +4117,6 @@ class Arabic
 
         $summary = '';
 
-        $str           = strip_tags($str);
         $normalizedStr = $this->arNormalize($str);
         $cleanedStr    = $this->arCleanCommon($normalizedStr);
         $stemStr       = $this->arDraftStem($cleanedStr);
@@ -4141,19 +4141,17 @@ class Arabic
         $minRank                 = $this->arSummaryMinAcceptedRank($sentences, $ranks, $int, $maxChars);
         $totalSentences          = count($ranks);
 
-        for ($i = 0; $i < $totalSentences; $i++) {
-            if ($sentencesRanks[1][$i] >= $minRank) {
-                if ($output == 1) {
-                    $summary .= ' ' . $sentencesRanks[0][$i];
-                } else {
-                    $summary .= '<mark>' . $sentencesRanks[0][$i] . '</mark>';
-                }
-            } else {
-                if ($output == 2) {
-                    $summary .= $sentencesRanks[0][$i];
-                }
-            }
-        }
+		for ($i = 0; $i < $totalSentences; $i++) {
+			$selected = $ranks[$i] >= $minRank;
+			if ($output == 1) {
+				if ($selected) {
+					$summary .= ' ' . $sentences[$i];
+				}
+			} elseif ($output == 2) {
+				$html = htmlspecialchars($sentences[$i], ENT_NOQUOTES | ENT_SUBSTITUTE, 'UTF-8');
+				$summary .= $selected ? '<mark>' . $html . '</mark>' : $html;
+			}
+		}
 
         if ($output == 2) {
             $summary = strtr($summary, ["\n" => '<br />']);
