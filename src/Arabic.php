@@ -4002,14 +4002,7 @@ class Arabic
         $denominator = (cos(deg2rad($latitude)) * tan(deg2rad($K_latitude))) -
                        (sin(deg2rad($latitude)) * cos(deg2rad($K_longitude - $longitude)));
 
-        $q = atan($numerator / $denominator);
-        $q = rad2deg($q);
-
-        if ($this->salatLat > 21.423333) {
-            $q += 180;
-        }
-
-        return $q;
+		return fmod(rad2deg(atan2($numerator, $denominator)) + 360.0, 360.0);
     }
 
     /**
