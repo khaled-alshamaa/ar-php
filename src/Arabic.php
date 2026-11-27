@@ -2027,9 +2027,10 @@ class Arabic
         $iso  = strtoupper($iso);
         $lang = strtolower($lang);
 
-        $number = sprintf("%01.{$this->arNumberCurrency[$iso]['decimals']}f", $number);
-        $temp   = explode('.', $number);
-        $string = '';
+		$negative = $number < 0;
+		$number   = sprintf("%.{$this->arNumberCurrency[$iso]['decimals']}F", abs($number));
+        $temp     = explode('.', $number);
+        $string   = '';
 
         if ((int)$temp[0] != 0) {
             if ($lang == 'ar') {
@@ -2054,6 +2055,10 @@ class Arabic
                 $string .= $temp[1] . ' ' . $this->arNumberCurrency[$iso][$lang]['fraction'];
             }
         }
+
+		if ($negative && $string !== '') {
+			$string = ($lang === 'ar' ? 'سالب ' : '-') . $string;
+		}
 
         return $string;
     }
