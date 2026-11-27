@@ -978,8 +978,8 @@ class Arabic
                 $this->frKeyboard[$index] = (string)$key['text'];
             }
 
-            $this->arLogodd = unserialize($this->___raw('logodd_ar.txt'));
-            $this->enLogodd = unserialize($this->___raw('logodd_en.txt'));
+			$this->arLogodd = $this->___json('logodd_ar.json');
+			$this->enLogodd = $this->___json('logodd_en.json');
 
             $this->arKeySwapLoad = true;
         }
