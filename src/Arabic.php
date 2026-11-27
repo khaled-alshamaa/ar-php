@@ -2852,6 +2852,8 @@ class Arabic
 
         $open_range  = ')]>}';
         $close_range = '([<{';
+		$brackets    = $open_range . $close_range;
+		$flipped     = $close_range . $open_range;
 
         $_temp = mb_strlen($str);
 
@@ -2894,12 +2896,13 @@ class Arabic
             }
 
             // handle the case of open and close brackets (flip them)
-            if (mb_strpos($open_range . $close_range, $crntChar) !== false) {
-                $output .= ($close_range . $open_range)[mb_strpos($open_range . $close_range, $crntChar)];
-                continue;
-            }
+			$pos = strpos($brackets, $crntChar);
+			if ($pos !== false) {
+				$output .= $flipped[$pos];
+				continue;
+			}			
 
-             // if it is an English char, then show it as it is
+            // if it is an English char, then show it as it is
             if (ord($crntChar) < 128) {
                 $output  .= $crntChar;
                 $nextChar = $crntChar;
