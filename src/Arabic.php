@@ -249,7 +249,7 @@ class Arabic
     /** @var int */
     private $salatDay = 2;
 
-    /** @var int */
+    /** @var float */
     private $salatZone = 2;
 
     /** @var float */
@@ -3722,7 +3722,7 @@ class Arabic
      *
      * @param float   $l1 Latitude of location you want to calculate Salat time in
      * @param float   $l2 Longitude of location you want to calculate Salat time in
-     * @param integer $z  Time Zone, offset from UTC (see also Greenwich Mean Time)
+     * @param float   $z  Time Zone, offset from UTC (see also Greenwich Mean Time)
      * @param integer $e  Elevation, it is the observer's height in meters.
      *
      * @return object $this to build a fluent interface
@@ -3730,7 +3730,7 @@ class Arabic
      */
     public function setSalatLocation($l1 = 36.20278, $l2 = 37.15861, $z = 2, $e = 0)
     {
-        if (is_numeric($l1) && $l1 >= -180 && $l1 <= 180) {
+        if (is_numeric($l1) && $l1 >= -90 && $l1 <= 90) {
             $this->salatLat = $l1;
         }
 
@@ -3738,8 +3738,8 @@ class Arabic
             $this->salatLong = $l2;
         }
 
-        if (is_numeric($z) && $z >= -12 && $z <= 12) {
-            $this->salatZone = (int)floor($z);
+        if (is_numeric($z) && $z >= -12 && $z <= 14) {
+            $this->salatZone = (float)($z);
         }
 
         if (is_numeric($e)) {
@@ -4022,22 +4022,25 @@ class Arabic
      * @return float Equivalent float number in degree unit scale (e.g. -12.5822 value)
      * @author Khaled Al-Sham'aa <khaled@ar-php.org>
      */
-    public function dms2dd($value)
-    {
-        $pattern = "/(\d{1,2})°((\d{1,2})')?((\d{1,2})\")?([NSEW])/i";
+	public function dms2dd($value)
+	{
+		$pattern = "/\A(\d{1,3})°(?:(\d{1,2})')?(?:(\d{1,2})\")?([NSEW])\z/i";
+		if (preg_match($pattern, trim($value), $m) !== 1) {
+			throw new \InvalidArgumentException('Invalid DMS coordinate.');
+		}
 
-        preg_match($pattern, $value, $matches);
+		$minutes = (int)$m[2];
+		$seconds = (int)$m[3];
+		$degrees = (float)$m[1] + $minutes / 60 + $seconds / 3600;
+		$direction = strtoupper($m[4]);
+		$limit = ($direction === 'N' || $direction === 'S') ? 90 : 180;
 
-        $degree = (int)$matches[1] + ((int)$matches[3] / 60) + ((float)$matches[5] / 3600);
+		if ($minutes >= 60 || $seconds >= 60 || $degrees > $limit) {
+			throw new \InvalidArgumentException('Coordinate outside its allowed range.');
+		}
 
-        $direction = strtoupper($matches[6]);
-
-        if ($direction == 'S' || $direction == 'W') {
-            $degree = -1 * $degree;
-        }
-
-        return $degree;
-    }
+		return ($direction === 'S' || $direction === 'W') ? -$degrees : $degrees;
+	}
 
     /**
      * Convert coordinates presented in float number in degree unit scale
