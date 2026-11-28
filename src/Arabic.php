@@ -200,6 +200,9 @@ class Arabic
 
     /** @var array<string> */
     private $frKeyboard = [];
+	
+    /** @var array<string> */
+	private $keySwapMaps = [];
 
     /** @var array<string> */
     private $soundexTransliteration = [];
@@ -2446,9 +2449,12 @@ class Arabic
     {
         $this->arKeySwapInit();
 
-        $output = '';
-        $text   = stripslashes($text);
-        $max    = mb_strlen($text);
+		$text = stripslashes($text);
+		$direction = $in . '-' . $out;
+
+		if (isset($this->keySwapMaps[$direction])) {
+			return strtr($text, $this->keySwapMaps[$direction]);
+		}
 
         $inputMap  = [];
         $outputMap = [];
@@ -2477,25 +2483,15 @@ class Arabic
                 break;
         }
 
-        // Build the reverse lookup once instead of scanning $inputMap for every character.
-        $inputIndex = [];
-        foreach ($inputMap as $key => $char) {
-            if (!isset($inputIndex[$char])) {
-                $inputIndex[$char] = $key;
-            }
-        }
+		$map = [];
+		foreach ($inputMap as $key => $char) {
+			if (mb_strlen($char, 'UTF-8') === 1 && !isset($map[$char])) {
+				$map[$char] = $outputMap[$key];
+			}
+		}
 
-        for ($i = 0; $i < $max; $i++) {
-            $chr = mb_substr($text, $i, 1);
-
-            if (isset($inputIndex[$chr])) {
-                $output .= $outputMap[$inputIndex[$chr]];
-            } else {
-                $output .= $chr;
-            }
-        }
-
-        return $output;
+		$this->keySwapMaps[$direction] = $map;
+		return strtr($text, $map);
     }
 
     /**
