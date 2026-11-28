@@ -1,0 +1,330 @@
+<?php
+
+namespace ArPHP\I18N\Test;
+
+use ArPHP\I18N\Arabic;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * Regression tests for Ar-PHP's public API. Run alongside ArabicTest.php with
+ * vendor/bin/phpunit --bootstrap vendor/autoload.php tests
+ * The spell checker extracts its bundled SQLite dictionary into PHP's temp directory on first use.
+ */
+final class ArabicExtendedTest extends TestCase
+{
+    private $arabic;
+    private $originalTimezone;
+    private $originalEncoding;
+
+    protected function setUp(): void
+    {
+        $this->originalTimezone = date_default_timezone_get();
+        $this->originalEncoding = mb_internal_encoding();
+        date_default_timezone_set('UTC');
+        $this->arabic = new Arabic();
+    }
+
+    protected function tearDown(): void
+    {
+        date_default_timezone_set($this->originalTimezone);
+        mb_internal_encoding($this->originalEncoding);
+    }
+
+    public function testSimilarityFillsAnInitiallyNullPercentage(): void
+    {
+        $percent = null;
+        $score = $this->arabic->similar_text('كتب', 'كتب', $percent);
+
+        $this->assertEqualsWithDelta(3, $score, 0.000001);
+        $this->assertEqualsWithDelta(100, $percent, 0.000001);
+        $this->assertSame($score, $this->arabic->similar_text('كتب', 'كتب'));
+    }
+
+    public function testSimilarityOfTwoEmptyStringsClearsThePreviousPercentage(): void
+    {
+        $percent = 75.0;
+        $score = $this->arabic->similar_text('', '', $percent);
+
+        $this->assertEquals(0, $score);
+        $this->assertSame(0.0, $percent);
+    }
+
+    public function testAnExtraLetterHasTheSameGapPenaltyInEitherDirection(): void
+    {
+        $forward = $reverse = null;
+        $first = $this->arabic->similar_text('كلتب', 'كتب', $forward);
+        $second = $this->arabic->similar_text('كتب', 'كلتب', $reverse);
+
+        // Three matching letters and one ordinary insertion or deletion.
+        $this->assertEqualsWithDelta(2, $first, 0.000001);
+        $this->assertEqualsWithDelta(50, $forward, 0.000001);
+        $this->assertEqualsWithDelta($first, $second, 0.000001);
+        $this->assertEqualsWithDelta($forward, $reverse, 0.000001);
+    }
+
+    /** @dataProvider weightedLetterPairs */
+    public function testSingleSourceSimilarity($source, $left, $right, $expected): void
+    {
+        foreach (['keyboardWeight', 'graphicWeight', 'phoneticWeight'] as $name) {
+            $weight = $name === $source ? 1 : 0;
+            $this->arabic->setSimilarityWeight($name, $weight);
+            $this->assertEquals($weight, $this->arabic->getSimilarityWeight($name));
+        }
+
+        $score = $this->arabic->similar_text($left, $right);
+        $this->assertEqualsWithDelta($expected, $score, 0.000001);
+    }
+
+    public static function weightedLetterPairs(): array
+    {
+        return [
+            'neighboring keys in the same row' => ['keyboardWeight', 'ش', 'س', 0.5],
+            'neighboring keys in different rows' => ['keyboardWeight', 'ش', 'ض', 0.25],
+            'space beside a central key' => ['keyboardWeight', ' ', 'ب', 0.5],
+            'same graphical family' => ['graphicWeight', 'ب', 'ت', 0.5],
+            'different graphical families' => ['graphicWeight', 'ب', 'س', 0],
+            'same phonetic family' => ['phoneticWeight', 'ت', 'ط', 0.5],
+            'different phonetic families' => ['phoneticWeight', 'ص', 'ض', 0],
+        ];
+    }
+
+/*
+    public function testSpellCheckerDeduplicatesMisspellingsAndResetsBetweenTexts(): void
+    {
+        // Exercise the bundled SQLite dictionary through the same entry point as callers.
+        $misspelled = $this->arabic->spellGetMisspelled('كتاب تعاتمد في تعاتمد 123');
+
+        $this->assertSame(['تعاتمد'], $misspelled);
+        $this->assertSame([], $this->arabic->spellGetMisspelled('تعتمد على كتاب'));
+    }
+
+    // @dataProvider misspellingsWithCorrections
+    public function testSpellingSuggestionsIncludeTheCorrectionOncePerWord($typo, $correction): void
+    {
+        $rows = $this->arabic->spellSuggestCorrections($typo . ' ' . $typo);
+
+        $this->assertCount(1, $rows);
+        $this->assertSame($typo, $rows[0]['word']);
+        $this->assertContains($correction, $rows[0]['suggestion']);
+        $this->assertLessThanOrEqual(8, count($rows[0]['suggestion']));
+    }
+
+    public static function misspellingsWithCorrections(): array
+    {
+        return [
+            'transposed letters' => ['تعاتمد', 'تعتمد'],
+            'more than eight dictionary candidates' => ['كتلب', 'كتاب'],
+        ];
+    }
+
+    public function testSpellerAcceptsKnownWordsWithVowelMarksAndPunctuation(): void
+    {
+        $text = 'فِي أَبْوَابِ البيتِ.';
+        $this->assertSame([], $this->arabic->spellGetMisspelled($text));
+        $this->assertSame([], $this->arabic->spellSuggestCorrections($text));
+    }
+*/
+
+    public function testTwoInstancesReuseCachedLookupsAndForwardTheTtl(): void
+    {
+        // The library accepts any backend providing these two PSR-16 operations.
+        $cache = new class {
+            private $values = [];
+            public $hits = 0;
+            public $writeTtls = [];
+
+            public function get($key, $default = null)
+            {
+                if (!array_key_exists($key, $this->values)) {
+                    return $default;
+                }
+                ++$this->hits;
+                return $this->values[$key];
+            }
+
+            public function set($key, $value, $ttl = null)
+            {
+                $this->values[$key] = $value;
+                $this->writeTtls[] = $ttl;
+                return true;
+            }
+        };
+
+        $cold = $this->arabic->withPsr16Cache($cache, 90);
+        $this->assertSame('M530', $cold->soundex('محمد')); // JSON lookup
+        $this->assertTrue($cold->isFemale('زينب'));        // line-based lookup
+        $this->assertSame([90], array_values(array_unique($cache->writeTtls)));
+        $writes = count($cache->writeTtls);
+        $hits = $cache->hits;
+
+        $warm = (new Arabic())->withPsr16Cache($cache, 90);
+        $this->assertSame('M530', $warm->soundex('محمد'));
+        $this->assertTrue($warm->isFemale('زينب'));
+        $this->assertGreaterThan($hits, $cache->hits);
+        $this->assertCount($writes, $cache->writeTtls);
+    }
+
+    /** @dataProvider hijriDateSpellings */
+    public function testParsesTheSameTwoDigitHijriDayInThreeNumeralSystems($text): void
+    {
+        // The bundled Umm al-Qura calendar places 15 Ramadan 1445 on 25 March 2024.
+        $this->assertSame(gmmktime(0, 0, 0, 3, 25, 2024), $this->arabic->strtotime($text, 1609459200));
+    }
+
+    public static function hijriDateSpellings(): array
+    {
+        return [
+            'Western digits, day first' => ['15 رمضان 1445'],
+            'Arabic-Indic digits, month first' => ['رمضان ١٥ ١٤٤٥'],
+            'Persian digits, day first' => ['۱۵ رمضان ۱۴۴۵'],
+        ];
+    }
+
+    /** @dataProvider invalidHijriDates */
+    public function testRejectsOutOfRangeOrMissingHijriDays($text): void
+    {
+        $this->assertFalse($this->arabic->strtotime($text, 1609459200));
+    }
+
+    public static function invalidHijriDates(): array
+    {
+        return [
+            'day zero' => ['٠ رمضان ١٤٤٥'],
+            'day thirty-one' => ['٣١ رمضان ١٤٤٥'],
+            'missing day' => ['رمضان ١٤٤٥'],
+        ];
+    }
+
+    /** @dataProvider currencyAmounts */
+    public function testMoneyPreservesSignAndCurrencyPrecision($amount, $currency, $language, $expected): void
+    {
+        $this->assertSame($expected, $this->arabic->money2str($amount, $currency, $language));
+    }
+
+    public static function currencyAmounts(): array
+    {
+        return [
+            'Arabic negative whole amount' => [-2, 'KWD', 'ar', 'سالب ديناران'],
+            'English fractional dinar, case-insensitive codes' => [-0.125, 'kwd', 'EN', '-125 Fils'],
+            'Arabic fractional dinar' => [-0.125, 'KWD', 'ar', 'سالب مئة وخمسة وعشرون فلسا'],
+        ];
+    }
+
+    public function testCountedNounsUseTheDualPluralAndSingularForms(): void
+    {
+        $this->assertSame('يومين', $this->arabic->int2strItem(2, 'يوم'));
+        $this->assertSame('ثلاثة أيام', $this->arabic->int2strItem(3, 'يوم'));
+        $this->assertSame('أحد عشر يوما', $this->arabic->int2strItem(11, 'يوم'));
+    }
+
+    /** @dataProvider customPluralForms */
+    public function testCallerSuppliedFormsForAnUnlistedNoun($count, $nameOnly, $expected): void
+    {
+        $form = $this->arabic->arPlural(
+            'عينة اختبار', $count, 'عينتا اختبار', 'عينات اختبار', 'عينة اختبار', $nameOnly, true
+        );
+        $this->assertSame($expected, $form);
+    }
+
+    public static function customPluralForms(): array
+    {
+        return [
+            'zero' => [0, false, 'لا عينات اختبار'],
+            'one, feminine' => [1, false, 'عينة اختبار واحدة'],
+            'two' => [2, false, 'عينتا اختبار'],
+            'three with count placeholder' => [3, false, '%d عينات اختبار'],
+            'three, noun only' => [3, true, 'عينات اختبار'],
+            'eleven' => [11, false, '%d عينة اختبار'],
+            'one hundred' => [100, false, '%d عينة اختبار'],
+        ];
+    }
+
+    /** @dataProvider durationsForRounding */
+    public function testLastDurationUnitCanBeRoundedDownOrUp($seconds, $down, $up): void
+    {
+        $start = 1609459200;
+        $this->assertSame($down, $this->arabic->diffForHumans($start + $seconds, $start, 1, true));
+        $this->assertSame($up, $this->arabic->diffForHumans($start + $seconds, $start, 1, false));
+    }
+
+    public static function durationsForRounding(): array
+    {
+        return [
+            'minutes' => [61, 'بعد دقيقة واحدة', 'بعد دقيقتين'],
+            'hours' => [3601, 'بعد ساعة واحدة', 'بعد ساعتين'],
+            'days' => [86401, 'بعد يوم واحد', 'بعد يومين'],
+            'months' => [45 * 86400, 'بعد شهر واحد', 'بعد شهرين'],
+            'years' => [400 * 86400, 'بعد سنة واحدة', 'بعد سنتين'],
+        ];
+    }
+
+    public function testLamAlefLigaturesCanBeExpandedIndependentlyOfAlefFolding(): void
+    {
+        // U+FEF5 through U+FEFC are the isolated/final pairs with madda, hamza, and plain alef.
+        $ligatures = "\u{FEF5}\u{FEF6} \u{FEF7}\u{FEF8} \u{FEF9}\u{FEFA} \u{FEFB}\u{FEFC}";
+
+        $this->arabic->setNorm('normaliseAlef', false);
+        $this->assertSame('لآلآ لألأ لإلإ لالا', $this->arabic->arNormalizeText($ligatures));
+        $this->arabic->setNorm('normaliseLamAlef', false);
+        $this->assertSame($ligatures, $this->arabic->arNormalizeText($ligatures));
+    }
+
+    public function testArabicSegmentsReturnByteOffsetsAndHonorHtmlMode(): void
+    {
+        $text = '<i lang=ع>نص</i>';
+        $this->assertSame([11, 15], $this->arabic->arIdentify($text, true));
+        $this->assertSame([8, 10, 11, 15], $this->arabic->arIdentify($text, false));
+        $this->assertSame([5, 7], $this->arabic->arIdentify('🙂 س <'));
+        $this->assertSame([], $this->arabic->arIdentify(''));
+    }
+
+    public function testSearchExpansionIncludesOriginalAndPlainAlefSpellings(): void
+    {
+        $forms = explode(' ', $this->arabic->arQueryAllForms('أمل أبحاث'));
+        foreach (['أمل', 'امل', 'أبحاث', 'ابحاث'] as $spelling) {
+            $this->assertContains($spelling, $forms);
+        }
+    }
+
+    public function testSummaryEscapesComparisonsAndAmpersandsInHtmlOutput(): void
+    {
+        $text = 'قيمتان 2 < 3 & 4 > 1.';
+        $this->assertSame($text, $this->arabic->arSummary($text, '', 1, 2, 1));
+        $this->assertSame(
+            '<mark>قيمتان 2 &lt; 3 &amp; 4 &gt; 1.</mark>',
+            $this->arabic->arSummary($text, '', 1, 2, 2)
+        );
+    }
+
+    public function testGlyphJoiningRespectsExplicitLinesAndTheDigitOption(): void
+    {
+        // In display order, two joined behs are final beh followed by initial beh.
+        $joined = "\u{FE90}\u{FE91}";
+        $this->assertSame($joined . "\n\n12", $this->arabic->utf8Glyphs("بب\n\n12", 50, false));
+        $this->assertSame($joined . "\n\n١٢", $this->arabic->utf8Glyphs("بب\n\n12", 50, true));
+        $this->assertSame("ab\ncd", $this->arabic->utf8Glyphs('ab cd', 4, false));
+    }
+
+    public function testKeyboardLayoutSwapsPreserveUnmappedCharacters(): void
+    {
+        $this->assertSame('gH🙂', $this->arabic->swapAf('لأ🙂'));
+        $this->assertSame('🙂', $this->arabic->swapFa('🙂'));
+        $this->assertSame('gH🙂', $this->arabic->swapAf('لأ🙂'));
+    }
+
+    /** @dataProvider greatCircleBearings */
+    public function testQiblaUsesTheCorrectCompassQuadrant($lat, $lon, $expected): void
+    {
+        $this->arabic->setSalatLocation($lat, $lon);
+        $this->assertEqualsWithDelta($expected, $this->arabic->getQibla(), 0.05);
+    }
+
+    public static function greatCircleBearings(): array
+    {
+        // Initial great-circle bearings to the Kaaba, in degrees clockwise from north.
+        return [
+            'New York, northeast' => [40.7128, -74.0060, 58.48],
+            'Sydney, west-northwest' => [-33.8688, 151.2093, 277.50],
+        ];
+    }
+}
