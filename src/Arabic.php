@@ -3101,7 +3101,12 @@ class Arabic
      */
     public function utf8Glyphs($text, $max_chars = 50, $hindo = true, $forcertl = false)
     {
-        $lines = [];
+		$max_chars = (int)$max_chars;
+		if ($max_chars < 1) {
+			throw new \InvalidArgumentException('Line width must be at least one character.');
+		}
+
+		$lines = [];
         $pairs = [];
 
         $harakat = ['َ', 'ً', 'ُ', 'ٌ', 'ِ', 'ٍ'];
@@ -3114,21 +3119,22 @@ class Arabic
         // process by line required for bidi in RTL case
         $userLines = explode("\n", $text);
 
-        foreach ($userLines as $line) {
-            // wrape long lines for bidi in RTL case
-            while (mb_strlen($line) > $max_chars) {
-                // find the last space before hit the max line length
-                $last = mb_strrpos(mb_substr($line, 0, $max_chars), ' ');
+		foreach ($userLines as $line) {
+			do {
+				if (mb_strlen($line) <= $max_chars) {
+					$lines[] = $line;
+					break;
+				}
 
-                // add it as a new line in the lines array
-                $lines[] = mb_substr($line, 0, $last);
+				$window  = mb_substr($line, 0, $max_chars + 1);
+				$space   = mb_strrpos($window, ' ');
+				$atSpace = $space !== false && $space > 0;
+				$cut     = $atSpace ? $space : $max_chars;
 
-                // the rest of the line will be our new line now to iterate
-                $line = mb_substr($line, $last + 1, mb_strlen($line) - $last);
-            }
-
-            $lines[] = $line;
-        }
+				$lines[] = mb_substr($line, 0, $cut);
+				$line    = mb_substr($line, $atSpace ? $cut + 1 : $cut);
+			} while ($line !== '');
+		}
 
         $outLines = [];
 
