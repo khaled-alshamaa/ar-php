@@ -4492,14 +4492,13 @@ class Arabic
         $htmlFlag = false;
         $arRef    = [];
         $max      = strlen($str);
-        $ascii    = unpack('C*', $str);
 
         $i = -1;
         while (++$i < $max) {
-            $cDec = $ascii[$i + 1];
+			$cDec = ord($str[$i]);
 
             if ($html == true) {
-				if ($cDec == 60 && isset($ascii[$i + 2]) && $ascii[$i + 2] != 32) {
+				if ($cDec == 60 && isset($str[$i + 1]) && $str[$i + 1] !== ' ') {
                     $htmlFlag = true;
                 } elseif ($htmlFlag == true && $cDec == 62) {
                     $htmlFlag = false;
@@ -4520,7 +4519,7 @@ class Arabic
             }
 
             if ($i > 0) {
-                $pDec = $ascii[$i];
+				$pDec = ord($str[$i - 1]);
             } else {
                 $pDec = null;
             }
