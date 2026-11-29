@@ -50,7 +50,7 @@ require '../src/Arabic.php';
 $Arabic = new \ArPHP\I18N\Arabic();
 
 $ar_terms = array('خالِد الشَمعَة', 'جُبران خَليل جُبران', 'كاظِم الساهِر',
-            'ماجِدَة الرُومِي', 'نِزار قَبَّانِي', 'سُوق الحَمِيدِيَّة؟', 'مَغارَة جَعِيتَا', 
+            'ماجِدَة الرُومِي', 'نِزار قَبَّانِي', 'سُوق الحَمِيدِيَّة', 'مَغارَة جَعِيتَا', 
             'غُوطَة دِمَشق', 'حَلَب الشَهبَاء', 'جَزيرَة أَرواد', 'بِلاد الرافِدَين',
             'أهرامات الجِيزَة', 'دِرْع', 'عِيد', 'عُود', 'رِدْء', 'إِيدَاء', 'هِبَة الله', 'قاضٍ');
 
@@ -61,14 +61,14 @@ echo <<< END
       <td bgcolor="#27509D" align="center" width="200">
         <b>
           <font color="#ffffff" face="Tahoma">
-            ALA-LC Romanization
+            English<br />(ALA-LC romanization)
           </font>
         </b>
       </td>
       <td bgcolor="#27509D" align="center" width="200">
         <b>
           <font color="#ffffff" face="Tahoma">
-            English<br />(auto generated)
+            English<br />(UNGEGN auto generated)
           </font>
         </b>
       </td>
@@ -101,25 +101,25 @@ $code = <<< ENDALL
 <?php
 	\$Arabic = new \\ArPHP\\I18N\\Arabic();
 
-    \$ar_terms = array('خالِد الشَمعَة', 'جُبران خَليل جُبران', 'كاظِم الساهِر',
-            'ماجِدَة الرُومِي', 'نِزار قَبَّانِي', 'سُوق الحَمِيدِيَّة؟', 'مَغارَة جَعِيتَا', 
+	\$ar_terms = array('خالِد الشَمعَة', 'جُبران خَليل جُبران', 'كاظِم الساهِر',
+            'ماجِدَة الرُومِي', 'نِزار قَبَّانِي', 'سُوق الحَمِيدِيَّة', 'مَغارَة جَعِيتَا', 
             'غُوطَة دِمَشق', 'حَلَب الشَهبَاء', 'جَزيرَة أَرواد', 'بِلاد الرافِدَين',
             'أهرامات الجِيزَة', 'دِرْع', 'عِيد', 'عُود', 'رِدْء', 'إِيدَاء', 'هِبَة الله', 'قاضٍ');
-    echo <<< END
+			echo <<< END
 <center>
   <table border="0" cellspacing="2" cellpadding="5" width="600">
     <tr>
       <td bgcolor="#27509D" align="center" width="200">
         <b>
           <font color="#ffffff" face="Tahoma">
-            ALA-LC Romanization
+            English<br />(ALA-LC romanization)
           </font>
         </b>
       </td>
       <td bgcolor="#27509D" align="center" width="200">
         <b>
           <font color="#ffffff" face="Tahoma">
-            English<br />(auto generated)
+            English<br />(UNGEGN auto generated)
           </font>
         </b>
       </td>

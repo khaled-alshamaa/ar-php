@@ -1469,7 +1469,17 @@ class Arabic
     public function ar2en($string, $standard = 'UNGEGN')
     {
         if ($standard === 'ALA-LC') {
-            return $this->romanizeAlaLc($string);
+			/*
+			List of word options and when to use it:
+			vocalized: Supply the Arabic spelling with short vowels. Its base letters and explicit internal joining breaks must match the source.
+			construct => true: Mark the first element of an iḍāfah. Its final ة becomes t, as in Wizārat. An ordinary final ة becomes h.
+			capitalize => true: Capitalize the first Latin letter of a name or title word, including one following ‘ayn or al-.
+			personalName => true: Capitalize a name and apply rule 24 where appropriate. بَهْجَة as a capitalized common noun gives Bahjah. As a personal name it gives Bahjat.
+			keepEnding => true: Retain the written final vowel or tanwīn for a connected verb, pronoun, particle, verse, adverb or defective noun. For example, فَجْأَةً gives faj’atan. Ordinary noun case endings drop by default. An explicit false requests pause for an otherwise retained final maqṣūrah with tanwīn.
+			prefixes => ['wa']: Identify an inseparable prefix when the spelling could also start a root. Accepted values in written order are wa, fa, bi, ka, li, la, sa, lā, and the modern name element bin. For example, وَمَعَهُ with ['prefixes' => ['wa'], 'keepEnding' => true] gives wa-ma‘ahu.
+			cheh => 'zh': Select the regional value zh for چ in this word. The default is ch.
+			*/
+            return $this->romanizeAlaLc($string, array_fill(0, count(explode(' ', $string)), ['capitalize' => true]));
         }
 
         $this->arTransliterateInit();
