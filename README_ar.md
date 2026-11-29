@@ -65,6 +65,8 @@ _حقوق النشر © 2006-2026 خالد الشمعة._
 
 [![محاضرة افتتاحية عن تجربة بناء ادوات لدعم اللغة العربية و المشاريع مفتوحة المصدر - خالد الشمعة](https://img.youtube.com/vi/P4zV1Iu5QcE/0.jpg)](https://www.youtube.com/watch?v=P4zV1Iu5QcE)
 
+[![A conversation about tokenizer and Arabic](https://img.youtube.com/vi/l89UqDyeqyM/0.jpg)](https://www.youtube.com/watch?v=l89UqDyeqyM)
+
 __خالد الشمعة__ (2008). _PHP واللغة العربية_. دار شعاع. [https://darshoaa.com/pHP-and-Arabic-language](https://darshoaa.com/pHP-and-Arabic-language).
 
   
