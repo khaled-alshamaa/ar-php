@@ -296,6 +296,22 @@ final class ArabicExtendedTest extends TestCase
         );
     }
 
+    public function testGlyphJoiningRaisesNoDeprecationsOnMixedScriptText(): void
+    {
+        // PHP 8.5 deprecates ord() on a string that is not exactly one byte long.
+        set_error_handler(function ($level, $message) {
+            throw new \ErrorException($message, 0, $level);
+        }, E_DEPRECATED);
+
+        try {
+            $glyphs = $this->arabic->utf8Glyphs('Hello مرحبا 2025');
+        } finally {
+            restore_error_handler();
+        }
+
+        $this->assertSame("Hello \u{0662}\u{0660}\u{0662}\u{0665} \u{FE8E}\u{FE92}\u{FEA3}\u{FEAE}\u{FEE3}", $glyphs);
+    }
+
     public function testGlyphJoiningRespectsExplicitLinesAndTheDigitOption(): void
     {
         // In display order, two joined behs are final beh followed by initial beh.

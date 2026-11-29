@@ -2921,7 +2921,7 @@ class Arabic
 			}			
 
             // if it is an English char, then show it as it is
-            if (ord($crntChar) < 128) {
+            if (ord($crntChar[0]) < 128) {
                 $output  .= $crntChar;
                 $nextChar = $crntChar;
                 continue;
