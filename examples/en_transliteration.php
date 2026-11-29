@@ -24,6 +24,14 @@ orthography of the other language. The process of converting a word from one ort
 
 <p align="justified">Foreign words often occur in Arabic text as transliteration. This is the case for many categories of foreign words, not just 
 proper names but also technical terms such as caviar, telephone and internet.</p>
+
+<p align="justified"><code>ar2en()</code> converts Arabic script to Latin script. Pass the standard as the second argument.
+The supported values are <a href="https://arhiiv.eki.ee/wgrs/obs_rom_vers/rom1_ar_v4_0.htm?utm_source=chatgpt.com" target="_blank">UNGEGN</a> (the default), 
+<code>UNGEGN+</code>, <a href="https://unstats.un.org/unsd/geoinfo/UNGEGN/docs/20th-gegn-docs/20th_gegn_WP17.pdf#page=7" target="_blank">RJGC</a>, 
+<a href="https://unstats.un.org/unsd/ungegn/working_groups/wg5/documents/wgrr5arabic.pdf#page=5" target="_blank">SES</a>,
+<a href="https://www.iso.org/standard/4117.html?utm_source=chatgpt.com" target="_blank">ISO233</a>, and 
+<a href="https://www.loc.gov/catdir/cpso/romanization/arabic.pdf?utm_source=chatgpt.com" target="_blank">ALA-LC</a>. For example, 
+<code>$Arabic->ar2en('الشَّمْس', 'ALA-LC')</code> returns <code>al-shams</code>. Include Arabic vowel marks when the intended reading is ambiguous.</p>
 </div><br />
 
 <div class="Paragraph">
@@ -48,16 +56,23 @@ $ar_terms = array('خالِد الشَمعَة', 'جُبران خَليل جُب
 
 echo <<< END
 <center>
-  <table border="0" cellspacing="2" cellpadding="5" width="500">
+  <table border="0" cellspacing="2" cellpadding="5" width="600">
     <tr>
-      <td bgcolor="#27509D" align="center" width="150">
+      <td bgcolor="#27509D" align="center" width="200">
+        <b>
+          <font color="#ffffff" face="Tahoma">
+            ALA-LC Romanization
+          </font>
+        </b>
+      </td>
+      <td bgcolor="#27509D" align="center" width="200">
         <b>
           <font color="#ffffff" face="Tahoma">
             English<br />(auto generated)
           </font>
         </b>
       </td>
-      <td bgcolor="#27509D" align="center" width="150">
+      <td bgcolor="#27509D" align="center" width="200">
         <b>
           <font color="#ffffff">
             Arabic<br />(sample input)
@@ -69,6 +84,8 @@ END;
 
 foreach ($ar_terms as $term) {
     echo '<tr><td bgcolor="#f5f5f5" align="left"><font face="Tahoma">';
+    echo $Arabic->ar2en($term, 'ALA-LC');
+    echo '<td bgcolor="#f5f5f5" align="left"><font face="Tahoma">';
     echo $Arabic->ar2en($term);
     echo '</font></td>';
     echo '<td bgcolor="#f5f5f5" align="right">'.$term.'</td></tr>';
@@ -90,16 +107,23 @@ $code = <<< ENDALL
             'أهرامات الجِيزَة', 'دِرْع', 'عِيد', 'عُود', 'رِدْء', 'إِيدَاء', 'هِبَة الله', 'قاضٍ');
     echo <<< END
 <center>
-  <table border="0" cellspacing="2" cellpadding="5" width="500">
+  <table border="0" cellspacing="2" cellpadding="5" width="600">
     <tr>
-      <td bgcolor="#27509D" align="center" width="150">
+      <td bgcolor="#27509D" align="center" width="200">
+        <b>
+          <font color="#ffffff" face="Tahoma">
+            ALA-LC Romanization
+          </font>
+        </b>
+      </td>
+      <td bgcolor="#27509D" align="center" width="200">
         <b>
           <font color="#ffffff" face="Tahoma">
             English<br />(auto generated)
           </font>
         </b>
       </td>
-      <td bgcolor="#27509D" align="center" width="150">
+      <td bgcolor="#27509D" align="center" width="200">
         <b>
           <font color="#ffffff">
             Arabic<br />(sample input)
@@ -110,7 +134,9 @@ $code = <<< ENDALL
 END;
 
     foreach (\$ar_terms as \$term) {
-        echo '<tr><td bgcolor="#f5f5f5" align="left"><font face="Tahoma">';
+		echo '<tr><td bgcolor="#f5f5f5" align="left"><font face="Tahoma">';
+		echo \$Arabic->ar2en(\$term, 'ALA-LC');
+        echo '<td bgcolor="#f5f5f5" align="left"><font face="Tahoma">';
         echo \$Arabic->ar2en(\$term);
         echo '</font></td>';
         echo '<td bgcolor="#f5f5f5" align="right">'.\$term.'</td></tr>';

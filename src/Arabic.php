@@ -1461,13 +1461,17 @@ class Arabic
      *
      * @param string $string   Arabic string you want to transliterate
      * @param string $standard Transliteration standard, default is UNGEGN and possible values are
-     *                         [UNGEGN, UNGEGN+, RJGC, SES, ISO233]
+     *                         [UNGEGN, UNGEGN+, RJGC, SES, ISO233, ALA-LC]
      *
      * @return String Out of vocabulary Arabic string in English characters
      * @author Khaled Al-Sham'aa <khaled@ar-php.org>
      */
     public function ar2en($string, $standard = 'UNGEGN')
     {
+        if ($standard === 'ALA-LC') {
+            return $this->romanizeAlaLc($string);
+        }
+
         $this->arTransliterateInit();
 
         //$string = strtr($string, ['ة ال' => 'tul']);
@@ -1532,6 +1536,25 @@ class Arabic
         }
 
         return trim($string);
+    }
+
+
+    /**
+     * Romanize UTF-8 Arabic using the 2012 ALA-LC Arabic table.
+     * Supply short vowels in the input when the reading matters.
+     *
+     * @param string $text  Arabic or mixed-script text
+     * @param array  $words Zero-based Arabic word indexes. A value is an exact Latin
+     *                      reading or word options (vocalized, construct, capitalize, personalName,
+     *                      keepEnding, prefixes, cheh).
+     * @return string
+     */
+    public function romanizeAlaLc($text, array $words = [])
+    {
+        require_once __DIR__ . '/AlaLcRomanizer.php';
+        $romanizer = new AlaLcRomanizer($this->___json('ala_lc.json'));
+
+        return $romanizer->romanize($text, $words);
     }
 
 
