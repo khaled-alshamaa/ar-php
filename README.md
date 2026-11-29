@@ -55,6 +55,8 @@ The key difference between the GPL and LGPL is that the LGPL allows a library to
 
 [![محاضرة افتتاحية عن تجربة بناء ادوات لدعم اللغة العربية و المشاريع مفتوحة المصدر - خالد الشمعة](https://img.youtube.com/vi/P4zV1Iu5QcE/0.jpg)](https://www.youtube.com/watch?v=P4zV1Iu5QcE)
 
+[![A conversation about tokenizer and Arabic](https://img.youtube.com/vi/l89UqDyeqyM/0.jpg)](https://www.youtube.com/watch?v=l89UqDyeqyM)
+
 * PHP 7/8 at [GitHub.com](https://github.com/khaled-alshamaa/ar-php) 2020-present.
 * PHP 5 at [SourceForge.net](https://sourceforge.net/projects/ar-php/) 2008-2016.
 * PHP 4 at [PHPClasses.org](https://www.phpclasses.org/browse/author/189864.html) 2006-2008.
