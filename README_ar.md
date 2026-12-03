@@ -59,6 +59,8 @@ _حقوق النشر © 2006-2026 خالد الشمعة._
 
 ### لمحة تاريخية
 
+بدأ مشروع Ar-PHP عام 2006، مع نشر أولى مساهماتي البرمجية لمعالجة النصوص العربية على موقع [PHP Classes](https://www.phpclasses.org/browse/author/189864.html). ومن تلك البدايات تطوّر المشروع المفتوح المصدر الذي يواصل مسيرته منذ 20 عامًا.
+
 * الإصدار 7/8 من PHP على [GitHub.com](https://github.com/khaled-alshamaa/ar-php) بداية من عام 2020.
 * الإصدار 5 من PHP على [SourceForge.net](https://sourceforge.net/projects/ar-php/) 2008-2016.
 * الإصدار 4 من PHP على [PHPClasses.org](https://www.phpclasses.org/browse/author/189864.html) 2006-2008.
