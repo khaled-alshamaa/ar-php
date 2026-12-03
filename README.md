@@ -53,6 +53,8 @@ The key difference between the GPL and LGPL is that the LGPL allows a library to
 
 ### Project History
 
+Ar-PHP began in 2006 with my first PHP classes for Arabic text, published on [PHP Classes](https://www.phpclasses.org/browse/author/189864.html). Those early contributions grew into the open-source project that has continued to evolve for 20 years.
+
 [![محاضرة افتتاحية عن تجربة بناء ادوات لدعم اللغة العربية و المشاريع مفتوحة المصدر - خالد الشمعة](https://img.youtube.com/vi/P4zV1Iu5QcE/0.jpg)](https://www.youtube.com/watch?v=P4zV1Iu5QcE)
 
 [![A conversation about tokenizer and Arabic](https://img.youtube.com/vi/l89UqDyeqyM/0.jpg)](https://www.youtube.com/watch?v=l89UqDyeqyM)
