@@ -2899,6 +2899,23 @@ class Arabic
         $this->arGlyphs[$char]["prevLink"] = $prevLink;
         $this->arGlyphs[$char]["nextLink"] = $nextLink;
     }
+	
+	// Single-code-point ligatures: isolated and final forms.
+	// Explicit UTF-8 bytes avoid visually ambiguous source characters.
+	// Ordinary Lam followed by the appropriate Alef variant.
+	private function expandLamAlefPresentationForms($text)
+	{
+		return strtr($text, [
+			"\xEF\xBB\xB5" => 'لآ', // U+FEF5
+			"\xEF\xBB\xB6" => 'لآ', // U+FEF6
+			"\xEF\xBB\xB7" => 'لأ', // U+FEF7
+			"\xEF\xBB\xB8" => 'لأ', // U+FEF8
+			"\xEF\xBB\xB9" => 'لإ', // U+FEF9
+			"\xEF\xBB\xBA" => 'لإ', // U+FEFA
+			"\xEF\xBB\xBB" => 'لا', // U+FEFB
+			"\xEF\xBB\xBC" => 'لا', // U+FEFC
+		]);
+	}
 
     /**
      * Convert Arabic string into glyph joining in UTF-8 hexadecimals stream
@@ -2977,29 +2994,31 @@ class Arabic
                 continue;
             }
 
-            // if the current char is LAM followed by ALEF, use ALEF-LAM character, then step to the next char
-            if (
-                $crntChar == 'ل' && isset($nextChar)
-                && (mb_strpos('آأإا', $nextChar) !== false)
-            ) {
-                $output = substr($output, 0, strlen($output) - 8);
-                if (isset($this->arGlyphs[$prevChar]['prevLink']) && $this->arGlyphs[$prevChar]['prevLink'] == true) {
-                    $output .= '&#x' . $this->arGlyphs[$crntChar . $nextChar][1] . ';';
-                } else {
-                    $output .= '&#x' . $this->arGlyphs[$crntChar . $nextChar][0] . ';';
-                }
-                if ($prevChar == 'ل') {
-                    if (isset($chars[$i - 2])) {
-                        $tmp_form = (isset($this->arGlyphs[$chars[$i - 2]]['prevLink']) &&
-                                     $this->arGlyphs[$chars[$i - 2]]['prevLink'] == true) ? 3 : 2;
-                    } else {
-                        $tmp_form = 2;
-                    }
-                    $output .= '&#x' . $this->arGlyphs[$prevChar][$tmp_form] . ';';
-                    $i--;
-                }
-                continue;
-            }
+			// Emit the lam–alef ligature at the alef without discarding marks.
+			if (mb_strpos('آأإا', $crntChar) !== false) {
+				$lamIndex = $i - 1;
+				while ($lamIndex >= 0 && mb_strpos($this->arGlyphsVowel, $chars[$lamIndex]) !== false) {
+					$lamIndex--;
+				}
+
+				if ($lamIndex >= 0 && $chars[$lamIndex] === 'ل') {
+					$beforeLam = $lamIndex - 1;
+					while ($beforeLam >= 0 && mb_strpos($this->arGlyphsVowel, $chars[$beforeLam]) !== false) {
+						$beforeLam--;
+					}
+
+					$form = $beforeLam >= 0 && !empty($this->arGlyphs[$chars[$beforeLam]]['prevLink']) ? 1 : 0;
+					for ($mark = $i - 1; $mark > $lamIndex; $mark--) {
+						$output .= $chars[$mark];
+					}
+
+					$ligature = 'ل' . $crntChar;
+					$output .= '&#x' . $this->arGlyphs[$ligature][$form] . ';';
+					$nextChar = $ligature;
+					$i = $lamIndex;
+					continue;
+				}
+			}
 
             // handle the case of HARAKAT
             if (mb_strpos($this->arGlyphsVowel, $crntChar) !== false) {
@@ -3089,7 +3108,7 @@ class Arabic
             $pairs["ّ$haraka"] = "{$haraka}ّ";
         }
 
-        $text = strtr($text, $pairs);
+		$text = strtr($this->expandLamAlefPresentationForms($text), $pairs);
 
         // process by line required for bidi in RTL case
         $userLines = explode("\n", $text);
@@ -5188,19 +5207,7 @@ class Arabic
         }
 
 		if ($this->normaliseLamAlef) {
-			// Single-code-point ligatures: isolated and final forms.
-			// Explicit UTF-8 bytes avoid visually ambiguous source characters.
-			// Ordinary Lam followed by the appropriate Alef variant.
-			$text = strtr($text, [
-				"\xEF\xBB\xB5" => 'لآ', // U+FEF5
-				"\xEF\xBB\xB6" => 'لآ', // U+FEF6
-				"\xEF\xBB\xB7" => 'لأ', // U+FEF7
-				"\xEF\xBB\xB8" => 'لأ', // U+FEF8
-				"\xEF\xBB\xB9" => 'لإ', // U+FEF9
-				"\xEF\xBB\xBA" => 'لإ', // U+FEFA
-				"\xEF\xBB\xBB" => 'لا', // U+FEFB
-				"\xEF\xBB\xBC" => 'لا', // U+FEFC
-			]);
+			$text = $this->expandLamAlefPresentationForms($text);
 		}
 
         if ($this->normaliseAlef) {
