@@ -12,9 +12,6 @@ final class AlaLcRomanizationTest extends TestCase
     {
         $arabic = new Arabic();
         $this->assertSame($expected, $arabic->romanizeAlaLc($source, $words));
-        if ($words === []) {
-            $this->assertSame($expected, $arabic->ar2en($source, 'ALA-LC'));
-        }
     }
 
     public static function readings()
@@ -111,10 +108,18 @@ final class AlaLcRomanizationTest extends TestCase
         ];
     }
 
+    public function testAr2enAlaLcCapitalizesByDefault()
+    {
+        $arabic = new Arabic();
+        $this->assertSame('Kitāb Ṣūrah Jīl', $arabic->ar2en('كِتَاب صُورَة جِيل', 'ALA-LC'));
+        $this->assertSame('‘Ilm al-Ālūsī', $arabic->ar2en('عِلْم الْآلُوسِيّ', 'ALA-LC'));
+        $this->assertSame('Bism Allāh', $arabic->ar2en('بِسْمِ ٱللَّهِ', 'ALA-LC'));
+    }
+
     public function testOtherModesRetainTheirExistingResults()
     {
         $arabic = new Arabic();
-        $this->assertSame('al-shams', $arabic->ar2en('الشَّمْس', 'ALA-LC'));
+        $this->assertSame('al-Shams', $arabic->ar2en('الشَّمْس', 'ALA-LC'));
         foreach (['UNGEGN', 'UNGEGN+', 'RJGC', 'SES'] as $mode) {
             $this->assertSame("Ash-Sha'ams", $arabic->ar2en('الشَّمْس', $mode));
         }
@@ -149,3 +154,4 @@ final class AlaLcRomanizationTest extends TestCase
         ];
     }
 }
+
