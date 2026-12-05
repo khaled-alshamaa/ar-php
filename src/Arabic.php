@@ -1888,19 +1888,27 @@ class Arabic
      */
     public function dateCorrection($time)
     {
-        $this->arDateInit();
+		$this->arDateInit();
 
-        $calc = $time - (int)$this->date('j', $time) * 3600 * 24;
+        list($gY, $gM, $gD) = explode(' ', date('Y m d', $time));
+        list($y, $m, $d)    = $this->arDateGregToIslamic((int)$gY, (int)$gM, (int)$gD);
 
-        $y      = (int)$this->date('Y', $time);
-        $m      = (int)$this->date('n', $time);
+        if ($y < 1420 || $y >= 1500) {
+            return 0;
+        }
+
         $offset = ($y - 1420) * 12 + $m;
+        if (!isset($this->umAlqoura[$offset])) {
+            return 0;
+        }
 
-        $d = substr($this->umAlqoura[$offset], 0, 2);
-        $m = substr($this->umAlqoura[$offset], 3, 2);
-        $y = substr($this->umAlqoura[$offset], 6, 4);
+        $calc = $time - $d * 3600 * 24;
 
-        $real = mktime(0, 0, 0, (int)$m, (int)$d, (int)$y);
+        $uD = substr($this->umAlqoura[$offset], 0, 2);
+        $uM = substr($this->umAlqoura[$offset], 3, 2);
+        $uY = substr($this->umAlqoura[$offset], 6, 4);
+
+        $real = mktime(0, 0, 0, (int)$uM, (int)$uD, (int)$uY);
         $diff = (int)(($calc - $real) / (3600 * 24));
 
         return $diff;
