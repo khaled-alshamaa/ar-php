@@ -3084,7 +3084,7 @@ class Arabic
      * sections as well as numbers and arcs etc...)
      *
      * @param string  $text      Arabic string
-     * @param integer $max_chars Max number of chars you can fit in one line
+     * @param integer $max_chars Max Unicode code points per line. A base and its combining marks stay together
      * @param boolean $hindo     If true use Hindo digits else use Arabic digits
      * @param boolean $forcertl  If true forces RTL in the bidi algorithm
      *
@@ -3125,8 +3125,25 @@ class Arabic
 				$atSpace = $space !== false && $space > 0;
 				$cut     = $atSpace ? $space : $max_chars;
 
-				$lines[] = mb_substr($line, 0, $cut);
-				$line    = mb_substr($line, $atSpace ? $cut + 1 : $cut);
+				$head = mb_substr($line, 0, $cut);
+				$tail = mb_substr($line, $atSpace ? $cut + 1 : $cut);
+
+				// Keep a base character and its combining marks on the same line.
+				if (!$atSpace && preg_match('/\A\p{M}+/u', $tail, $leadingMarks) === 1) {
+					if (preg_match('/[^\p{M}]\p{M}*\z/u', $head, $cluster, PREG_OFFSET_CAPTURE) === 1
+						&& $cluster[0][1] > 0
+					) {
+						$tail = $cluster[0][0] . $tail;
+						$head = substr($head, 0, $cluster[0][1]);
+					} else {
+						// Consume an oversized first cluster in one step.
+						$head .= $leadingMarks[0];
+						$tail = substr($tail, strlen($leadingMarks[0]));
+					}
+				}
+
+				$lines[] = $head;
+				$line = $tail;
 			} while ($line !== '');
 		}
 
