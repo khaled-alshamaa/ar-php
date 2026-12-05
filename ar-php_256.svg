@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" overflow="hidden">
+<defs><clipPath id="svg-canvas-crop" clipPathUnits="userSpaceOnUse"><rect width="256" height="256"/></clipPath></defs>
+<g clip-path="url(#svg-canvas-crop)"><g transform="translate(0 0) scale(0.25 0.25)">
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <path id="horse-profile" d="M562 921C442 916 333 874 256 795 184 723 150 635 160 551 163 515 173 484 185 460L114 485C161 393 236 321 322 270L253 276C336 204 452 160 574 189 591 157 621 131 657 110L648 164 687 133 683 246C729 306 762 379 788 455 805 481 830 515 826 549 824 587 797 607 762 608 727 611 707 591 704 555 644 545 594 505 562 458 527 473 507 513 505 558 502 621 533 688 563 739 594 794 596 855 562 921Z"/>
+    <clipPath id="profile-boundary">
+      <use href="#horse-profile"/>
+    </clipPath>
+  </defs>
+  <g id="background">
+    <path fill="#fff" d="M0 0H1024V1024H0Z"/>
+  </g>
+  <g id="roundel">
+    <circle cx="512" cy="512" r="480" fill="#787bb3"/>
+  </g>
+  <g id="horse">
+    <use href="#horse-profile" fill="#78c400"/>
+    <g id="body-shading" clip-path="url(#profile-boundary)">
+      <path fill="#448800" d="M112 250H228V791H112Z"/>
+      <path fill="#66aa00" d="M228 200H387V893H228Z"/>
+      <path fill="#70bd00" d="M387 180H552V924H387Z"/>
+      <path fill="#9bd900" d="M552 120H716V932H552Z"/>
+      <path fill="#e5ff70" d="M716 240H836V628H716Z"/>
+    </g>
+  </g>
+  <g id="outline">
+    <use href="#horse-profile" fill="none" stroke="#fff" stroke-width="13" stroke-linejoin="round"/>
+  </g>
+</svg>
+</g></g>
+</svg>
