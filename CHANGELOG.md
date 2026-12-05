@@ -40,13 +40,15 @@
 
 * Added support for the 2012 ALA-LC Arabic romanization standard in `ar2en()`. The new `romanizeAlaLc()` method accepts word-level guidance for ambiguous readings, capitalization, and construct endings. See the [ALA-LC Arabic Romanization Table](https://www.loc.gov/catdir/cpso/romanization/arabic.pdf).
 
-* Improved performance by reducing repeated lookups in transliteration and keyboard conversion and lowering memory use in `arIdentify()` and `similar_text()`. Project benchmarks reported about 10% higher request throughput across most functions and about 35% for features including Arabic glyph rendering, sentiment analysis, and dialect detection.
+* Improved performance by reducing repeated lookups in transliteration and keyboard conversion, optimizing UTF-8 splitting and HTML entity decoding in glyph conversion, and lowering memory use in `arIdentify()` and `similar_text()`. Project benchmarks reported about 10% higher request throughput across most functions and about 35% for features including Arabic glyph rendering, sentiment analysis, and dialect detection.
 
 * Added optional PSR-16 resource caching through `withPsr16Cache()`, with automatic invalidation when resource files change. Also fixed bundled resource lookup when running from a PHAR archive.
 
-* Fixed `utf8Glyphs()` so long words wrap without losing characters, and restored PHP 5.6 compatibility in the glyph conversion code. Fixed `arNormalizeText()` to expand isolated and final Lam–Alef ligatures while preserving hamza and madda (fixes [#92](https://github.com/khaled-alshamaa/ar-php/issues/92)).
+* Improved `utf8Glyphs()` so long words wrap without losing characters or separating base characters from their combining marks. Fixed Lam-Alef rendering with harakat (fixes [#83](https://github.com/khaled-alshamaa/ar-php/issues/83)) and improved rendering of shadda combined with selected harakat using Arabic presentation forms (addresses [#84](https://github.com/khaled-alshamaa/ar-php/issues/84)). Also fixed an out-of-bounds access, restored PHP 5.6 compatibility, and avoided `ord()` deprecation warnings on PHP 8.5.
 
-* Fixed Qibla bearings in `getQibla()`, added support for three-digit longitudes in `dms2dd()` (like in New York city), and preserved fractional UTC offsets in prayer-time calculations (like in India).
+* Fixed `arNormalizeText()` to expand isolated and final Lam-Alef ligatures while preserving hamza and madda (fixes [#92](https://github.com/khaled-alshamaa/ar-php/issues/92)).
+
+* Fixed Qibla bearings in `getQibla()`, added support for three-digit longitudes in `dms2dd()` (such as those in New York), and preserved fractional UTC offsets in prayer-time calculations (such as those used in India).
 
 * Fixed invalid SQL in Arabic search by including the field name in each `REGEXP` condition. Thanks to [Kash](https://github.com/kashmiry) for [PR #91](https://github.com/khaled-alshamaa/ar-php/pull/91).
 
@@ -54,7 +56,9 @@
 
 * Hardened the HTML output of `arSummary()` by escaping text before highlighting. Switched the bundled keyboard lookup tables to JSON and made sentiment and dialect probability calculations resistant to numeric overflow.
 
-* Fixed two-digit Hijri days in `strtotime()`, negative amounts and locale-sensitive decimal formatting in `money2str()`, and Unix timestamp zero in `diffForHumans()`. `similar_text()` now also fills a percentage argument initialized to `null`.
+* Fixed empty input and unmapped initial characters in `soundex()`, and prevented non-positive values from changing the configured Soundex length. Fixed keyboard similarity calculations for characters absent from the keyboard layout. Also fixed the handling of unknown stems in `arSentiment()` and `arDialect()` to avoid incorrect scores and division by zero.
+
+* Fixed `dateCorrection()` to use the correct calendar conversion and avoid out-of-bounds access for dates outside the supported Umm al-Qura table. Also fixed two-digit Hijri days in `strtotime()`, negative amounts and locale-sensitive decimal formatting in `money2str()`, and Unix timestamp zero in `diffForHumans()`. `similar_text()` now also fills a percentage argument initialized to `null`.
 
 * Fixed gender detection for names at the start of the lookup lists and made `en2ar()` restore the previous character locale after transliteration.
 
