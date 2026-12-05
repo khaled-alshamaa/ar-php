@@ -2986,101 +2986,24 @@ class Arabic
 
             // handle the case of HARAKAT
             if (mb_strpos($this->arGlyphsVowel, $crntChar) !== false) {
-                /*
-                if ($crntChar == 'ّ') {
-                    if (mb_strpos($this->arGlyphsVowel, $chars[$i - 1]) !== false) {
-                        // check if the SHADDA & HARAKA in the middle of connected letters (form 3)
-                        if (
-                            ($prevChar && $this->arGlyphs[$prevChar]['prevLink'] == true) &&
-                            ($nextChar && $this->arGlyphs[$nextChar]['nextLink'] == true)
-                        ) {
-                            $form = 3;
-                        }
-
-                        // handle the case of HARAKAT after SHADDA
-                        switch ($chars[$i - 1]) {
-                            case 'ً':
-                                $output .= '&#x0651;&#x064B;';
-                                break;
-                            case 'ٌ':
-                                $output .= '&#xFC5E;';
-                                break;
-                            case 'ٍ':
-                                $output .= '&#xFC5F;';
-                                break;
-                            case 'َ':
-                                $output .= ($form == 3) ? '&#xFCF2;' : '&#xFC60;';
-                                break;
-                            case 'ُ':
-                                $output .= ($form == 3) ? '&#xFCF3;' : '&#xFC61;';
-                                break;
-                            case 'ِ':
-                                $output .= ($form == 3) ? '&#xFCF4;' : '&#xFC62;';
-                                break;
-                        }
-                    } else {
-                        $output .= '&#x0651;';
-                    }
-                // else show HARAKAT if it is not combined with SHADDA (which processed above)
-                } elseif (!isset($chars[$i + 1]) || $chars[$i + 1] != 'ّ') {
-                    switch ($crntChar) {
-                        case 'ً':
-                            $output .= '&#x064B;';
-                            break;
-                        case 'ٌ':
-                            $output .= '&#x064C;';
-                            break;
-                        case 'ٍ':
-                            $output .= '&#x064D;';
-                            break;
-                        case 'َ':
-                            $output .= '&#x064E;';
-                            break;
-                        case 'ُ':
-                            $output .= '&#x064F;';
-                            break;
-                        case 'ِ':
-                            $output .= '&#x0650;';
-                            break;
-                        case 'ْ':
-                            $output .= '&#x0652;';
-                            break;
-                    }
-                } 
-                */
                 
-                // Insert Zero Width Non-Joiner (U+200C) to improve rendering
+                /*
+				// Insert Zero Width Non-Joiner (U+200C) to improve rendering
                 if (mb_strpos($this->arGlyphsVowel, $chars[$i - 1]) !== false) {
                     //$output .= '&#x200B;';
                 }
-                // PowerShell: Get-Content test.txt -Raw | ForEach-Object { ($_ -split '').ForEach({ '{0:X4}' -f [int]$_[0] }) -join ' ' }
+				*/
 
                 // Unicode Arabic Range (0600–06FF): Tashkil from ISO 8859-6
                 switch ($crntChar) {
-                    case 'ً':
-                        $output .= '&#x064B;';
-                        break;
-                    case 'ٌ':
-                        $output .= '&#x064C;';
-                        break;
-                    case 'ٍ':
-                        $output .= '&#x064D;';
-                        break;
-                    case 'َ':
-                        $output .= '&#x064E;';
-                        break;
-                    case 'ُ':
-                        $output .= '&#x064F;';
-                        break;
-                    case 'ِ':
-                        $output .= '&#x0650;';
-                        break;
-                    case 'ّ':
-                        $output .= '&#x0651;';
-                        break;
-                    case 'ْ':
-                        $output .= '&#x0652;';
-                        break;
+                    case 'ً': $output .= '&#x064B;'; break;
+                    case 'ٌ': $output .= '&#x064C;'; break;
+                    case 'ٍ': $output .= '&#x064D;'; break;
+                    case 'َ': $output .= '&#x064E;'; break;
+                    case 'ُ': $output .= '&#x064F;'; break;
+                    case 'ِ': $output .= '&#x0650;'; break;
+                    case 'ّ': $output .= '&#x0651;'; break;
+                    case 'ْ': $output .= '&#x0652;'; break;
                 }
                 
                 continue;
@@ -3106,6 +3029,8 @@ class Arabic
             // next char will be the current one before loop (we are going backword to manage right-to-left presenting)
             $nextChar = $crntChar;
         }
+		
+		if (strlen($number) > 0) $output .= $number;
 
         // from Arabic Presentation Forms-B, Range: FE70-FEFF,
         // file "UFE70.pdf" (in reversed order)
