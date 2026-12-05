@@ -2916,6 +2916,17 @@ class Arabic
 			"\xEF\xBB\xBC" => 'لا', // U+FEFC
 		]);
 	}
+	
+	private function combineLegacyShaddaMarks($visualText)
+	{
+		return strtr($visualText, [
+			"\xD9\x91\xD9\x8C" => "\xEF\xB1\x9E", // U+FC5E: shadda + dammatan
+			"\xD9\x91\xD9\x8D" => "\xEF\xB1\x9F", // U+FC5F: shadda + kasratan
+			"\xD9\x91\xD9\x8E" => "\xEF\xB1\xA0", // U+FC60: shadda + fatha
+			"\xD9\x91\xD9\x8F" => "\xEF\xB1\xA1", // U+FC61: shadda + damma
+			"\xD9\x91\xD9\x90" => "\xEF\xB1\xA2", // U+FC62: shadda + kasra
+		]);
+	}
 
     /**
      * Convert Arabic string into glyph joining in UTF-8 hexadecimals stream
@@ -3074,6 +3085,8 @@ class Arabic
         // Example: $output = strtr($output, ['&#xFEA0;&#xFEDF;' => '&#xFCC9;']);
         // Lam Jeem
         $output = $this->arGlyphsDecodeEntities($output, $exclude = ['&']);
+		
+		$output = $this->combineLegacyShaddaMarks($output);
 
         return $output;
     }
