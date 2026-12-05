@@ -2908,10 +2908,9 @@ class Arabic
 
         $_temp = mb_strlen($str);
 
-        // split the given string to an array of chars
-        for ($i = 0; $i < $_temp; $i++) {
-            $chars[] = mb_substr($str, $i, 1);
-        }
+		// split the given string to an array of chars
+		$chars = preg_split('//u', $str, -1, PREG_SPLIT_NO_EMPTY);
+        if ($chars === false) { $chars = []; }
 
         $max = count($chars);
 
@@ -3184,13 +3183,18 @@ class Arabic
      */
     private function arGlyphsDecodeEntities($text, $exclude = [])
     {
-        // Get all named HTML entities.
-        $table = array_flip(get_html_translation_table(HTML_ENTITIES, ENT_COMPAT, 'UTF-8'));
+		static $table = null;
+		
+        if ($table === null) {
+			// Get all named HTML entities.
+            $table = array_flip(get_html_translation_table(HTML_ENTITIES, ENT_COMPAT, 'UTF-8'));
+			
+			// Add apostrophe (XML)
+            $table['&apos;'] = "'";
+        }
 
-        // Add apostrophe (XML)
-        $table['&apos;'] = "'";
-
-        $newtable = array_diff($table, $exclude);
+        //$newtable = array_diff($table, $exclude);
+        $newtable = empty($exclude) ? $table : array_diff($table, $exclude);
 
         // Use a regexp to select all entities in one pass, to avoid decoding double-escaped entities twice.
         $text = preg_replace_callback('/&(#x?)?([A-Fa-f0-9]+);/u', function ($matches) use ($newtable, $exclude) {
