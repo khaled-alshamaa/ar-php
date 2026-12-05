@@ -3086,7 +3086,7 @@ class Arabic
         // Lam Jeem
         $output = $this->arGlyphsDecodeEntities($output, $exclude = ['&']);
 		
-		$output = $this->combineLegacyShaddaMarks($output);
+		//$output = $this->combineLegacyShaddaMarks($output);
 
         return $output;
     }
