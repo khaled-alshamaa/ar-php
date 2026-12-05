@@ -2684,8 +2684,12 @@ class Arabic
      */
     public function setSoundexLen($integer)
     {
-        $this->soundexLen = (int)$integer;
-
+		$integer = (int)$integer;
+		
+        if ($integer > 0) {
+            $this->soundexLen = $integer;
+        }
+		
         return $this;
     }
 
@@ -2837,11 +2841,17 @@ class Arabic
     {
         $this->arSoundexInit();
 
+        if ($word === '') {
+            return str_repeat('0', $this->soundexLen);
+        }
+
         $soundex = mb_substr($word, 0, 1);
         $rest    = mb_substr($word, 1, mb_strlen($word));
 
         if ($this->soundexLang == 'en') {
-            $soundex = $this->soundexTransliteration[$soundex];
+            $soundex = isset($this->soundexTransliteration[$soundex])
+                ? $this->soundexTransliteration[$soundex]
+                : $soundex;
         }
 
         $encodedRest      = $this->arSoundexMapCode($rest);
