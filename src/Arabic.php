@@ -5375,7 +5375,11 @@ class Arabic
      */
     private function arKeyboardSimilarity($chr1, $chr2)
     {
-        // key order in the row (left to right)
+        if (!isset($this->arKeyX[$chr1]) || !isset($this->arKeyX[$chr2])) {
+            return ($chr1 === $chr2) ? 1 : 0;
+        }
+		
+		// key order in the row (left to right)
         $xi = (int)$this->arKeyX["$chr1"];
         $xj = (int)$this->arKeyX["$chr2"];
 
