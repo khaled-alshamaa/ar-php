@@ -4847,9 +4847,14 @@ class Arabic
                 for ($j = $i + 1; $j < $n; $j++) {
                     # get stem key
                     $stem = $letters[$i] . $letters[$j];
-                    $stems[] = isset($this->allStemsIndex[$stem]) ? $this->allStemsIndex[$stem] : false;
+					
+                    if (isset($this->allStemsIndex[$stem])) {
+                        $stems[] = $this->allStemsIndex[$stem];
+                    }
                 }
             }
+			
+			if (empty($stems)) { continue; }
 
             $log_odds = [];
 
@@ -4948,9 +4953,14 @@ class Arabic
                 for ($j = $i + 1; $j < $n; $j++) {
                     # get stem key
                     $stem = $letters[$i] . $letters[$j];
-                    $stems[] = isset($this->dialectsStemsIndex[$stem]) ? $this->dialectsStemsIndex[$stem] : false;
+
+					if (isset($this->dialectsStemsIndex[$stem])) {
+                        $stems[] = $this->dialectsStemsIndex[$stem];
+                    }
                 }
             }
+			
+			if (empty($stems)) { continue; }
 
             $egp_scores = 0;
             $lev_scores = 0;
