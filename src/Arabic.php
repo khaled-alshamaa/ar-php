@@ -661,8 +661,8 @@ class Arabic
     private function arNamesInit()
     {
         if ($this->arNamesLoad === false) {
-            $this->arFemaleNames = $this->___lines('ar_female.txt');
-            $this->arMaleNames   = $this->___lines('ar_male.txt');
+			$this->arFemaleNames = array_fill_keys($this->___lines('ar_female.txt'), true);
+			$this->arMaleNames   = array_fill_keys($this->___lines('ar_male.txt'), true);
             $this->arNamesLoad   = true;
         }
     }
@@ -1208,12 +1208,12 @@ class Arabic
         } elseif (preg_match("/^[اإ].{2}ا.$/u", $str) || preg_match("/^[إا].ت.ا.+$/u", $str)) {
             // الأسماء على وزن إفتعال و إفعال
             $female = true;
-        } elseif (in_array($str, $this->arFemaleNames, true)) {
+        } elseif (isset($this->arFemaleNames[$str])) {
             $female = true;
         }
 
         // إستثناء الأسماء المذكرة المؤنثة تأنيث لفظي
-        if (in_array($str, $this->arMaleNames, true)) {
+        if (isset($this->arMaleNames[$str])) {
             $female = false;
         }
 
