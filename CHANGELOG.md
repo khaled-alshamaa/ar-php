@@ -66,6 +66,8 @@
 
 * Expanded the PHPUnit suite, raising measured line coverage from 89% to 97% in the regression-test update. Added GitHub Actions testing on PHP 8.1-8.5 for pushes and pull requests, and updated PHPUnit to a patched 9.6 release to address [Dependabot alert #1](https://github.com/khaled-alshamaa/ar-php/security/dependabot/1).
 
+* Introduce Ar-PHP Agent Skill to enable AI coding agents to discover and correctly use the library, with comprehensive API guidance, Arabic NLP and LLM integration workflows, and agent evaluation scenarios.
+
 [Top](#arphp-library---change-log)
 -->
 

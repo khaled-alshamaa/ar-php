@@ -77,6 +77,18 @@ You may choose either license. See [LICENSE-LGPL](LICENSE.md) and [LICENSE-WAQF]
 
 [Top](#ar-php-project-ar-phporg)
 
+## _AI Agent Integration_
+
+**Ar-PHP is AI-agent-ready!** 🤖
+
+Ar-PHP provides a standardized [Agent Skill](skills/ar-php/SKILL.md) following the open [Agent Skills specification](https://agentskills.io/), enabling AI coding agents to discover and correctly use the library for Arabic language processing, web development, NLP, RAG, and LLM-powered applications.
+
+To enable Ar-PHP in your AI-assisted development workflow, install or copy the complete `skills/ar-php/` directory into your AI agent's supported skills location. Once installed, your AI assistant can automatically discover and use the skill when working on relevant tasks.
+
+**20 years of Arabic language processing expertise, now accessible to AI agents.**
+
+[Top](#ar-php-project-ar-phporg)
+
 ## _Adoption_
 Ar-PHP has been successfully integrated into several projects, including:
 
