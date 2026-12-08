@@ -40,7 +40,7 @@
 
 * Added support for the 2012 ALA-LC Arabic romanization standard in `ar2en()`. The new `romanizeAlaLc()` method accepts word-level guidance for ambiguous readings, capitalization, and construct endings. See the [ALA-LC Arabic Romanization Table](https://www.loc.gov/catdir/cpso/romanization/arabic.pdf).
 
-* Improved performance by reducing repeated lookups in transliteration and keyboard conversion, optimizing UTF-8 splitting and HTML entity decoding in glyph conversion, and lowering memory use in `arIdentify()` and `similar_text()`. Project benchmarks reported about 10% higher request throughput across most functions and about 35% for features including Arabic glyph rendering, sentiment analysis, and dialect detection.
+* Improved performance by reducing repeated lookups in transliteration and keyboard conversion, optimizing UTF-8 splitting and HTML entity decoding in glyph conversion, and lowering memory use in `arIdentify()` and `similar_text()`.
 
 * Added optional PSR-16 resource caching through `withPsr16Cache()`, with automatic invalidation when resource files change. Also fixed bundled resource lookup when running from a PHAR archive.
 
@@ -54,7 +54,7 @@
 
 * Changed the spell-checker dictionary from bzip2 to gzip and fixed automatic extraction. Composer now declares the zlib, PDO, and PDO SQLite requirements.
 
-* Hardened the HTML output of `arSummary()` by escaping text before highlighting. Switched the bundled keyboard lookup tables to JSON and made sentiment and dialect probability calculations resistant to numeric overflow.
+* Hardened the HTML output of `arSummary()` by escaping text before highlighting, and the SQL escaping in `arQueryWhereCondition()` and `arQueryOrderBy()`. Switched the bundled keyboard lookup tables to JSON and made sentiment and dialect probability calculations resistant to numeric overflow.
 
 * Fixed empty input and unmapped initial characters in `soundex()`, and prevented non-positive values from changing the configured Soundex length. Fixed keyboard similarity calculations for characters absent from the keyboard layout. Also fixed the handling of unknown stems in `arSentiment()` and `arDialect()` to avoid incorrect scores and division by zero.
 

@@ -3419,6 +3419,20 @@ class Arabic
         return $fields;
     }
 
+	/**
+     * Escape a literal value for MySQL single-quoted string interpolation.
+     *
+     * @param string $str
+     * @return string
+     */
+    private function arQueryEscape($str)
+    {
+        $search  = ["\\", "\x00", "\n", "\r", "'", '"', "\x1a"];
+        $replace = ["\\\\", "\\0", "\\n", "\\r", "\\'", '\\"', "\\Z"];
+
+        return strtr((string)$str, array_combine($search, $replace));
+    }
+	
     /**
      * Build WHERE section of the SQL statement using defind lex's rules, search
      * mode [AND | OR], and handle also phrases (inclosed by "") using normal
@@ -3432,14 +3446,10 @@ class Arabic
     public function arQueryWhereCondition($arg)
     {
         $sql = '';
-
-        //$arg   = mysql_real_escape_string($arg);
-        $search  = ["\\",  "\x00", "\n",  "\r",  "'",  '"', "\x1a"];
-        $replace = ["\\\\","\\0","\\n", "\\r", "\'", '\"', "\\Z"];
-        $arg     = strtr($arg, array_combine($search, $replace));
+		$wordCondition = [];
 
         // Check if there are phrases in $arg should handle as it is
-        $phrase = explode("\"", $arg);
+        $phrase = explode('"', (string)$arg);
 
         if (count($phrase) > 2) {
             // Re-init $arg variable
@@ -3454,23 +3464,25 @@ class Arabic
                     $arg .= $subPhrase;
                 } elseif ($i % 2 == 1 && $subPhrase != '') {
                     // Handle phrases using reqular LIKE matching in MySQL
-                    $wordCondition[] = $this->getWordLike($subPhrase);
+                    $wordCondition[] = $this->getWordLike($this->arQueryEscape($subPhrase));
                 }
             }
         }
 
         // Handle normal $arg using lex's and regular expresion
         $words = preg_split('/\s+/', trim($arg));
+		$words = preg_split('/\s+/', trim($arg), -1, PREG_SPLIT_NO_EMPTY);
+		
+        $exclude    = ['(', ')', '[', ']', '{', '}', ',', ';', ':', '?', '!', '،', '؛', '؟'];
+        $excludeMap = array_fill_keys($exclude, '');
 
         foreach ($words as $word) {
-            //if (is_numeric($word) || strlen($word) > 2) {
-                // Take off all the punctuation
-                //$word = preg_replace("/\p{P}/", '', $word);
-                $exclude = ['(', ')', '[', ']', '{', '}', ',', ';', ':', '?', '!', '،', '؛', '؟'];
-                $word    = strtr($word, array_fill_keys($exclude, ''));
-
-                $wordCondition[] = $this->getWordRegExp($word);
-            //}
+            // Take off all the punctuation
+			$word = strtr($word, $excludeMap);
+			
+            if ($word !== '') {
+                $wordCondition[] = $this->getWordRegExp($this->arQueryEscape($word));
+            }
         }
 
         if (!empty($wordCondition)) {
@@ -3544,32 +3556,36 @@ class Arabic
         $wordOrder = [];
 
         // Check if there are phrases in $arg should handle as it is
-        $phrase = explode("\"", $arg);
+        $phrase = explode('"', (string)$arg);
 
         if (count($phrase) > 2) {
             // Re-init $arg variable (It will contain the rest of $arg except phrases).
             $arg = '';
             $phraseMax = count($phrase);
             for ($i = 0; $i < $phraseMax; $i++) {
-                if ($i % 2 == 0 && isset($phrase[$i])) {
+                if ($i % 2 == 0 && $phrase[$i] !== '') {
                     // Re-build $arg variable after restricting phrases
                     $arg .= $phrase[$i];
-                } elseif ($i % 2 == 1 && isset($phrase[$i])) {
+                } elseif ($i % 2 == 1 && $phrase[$i] !== '') {
                     // Handle phrases using reqular LIKE matching in MySQL
-                    $wordOrder[] = $this->getWordLike($phrase[$i]);
+					$wordOrder[] = 'CASE WHEN (' . $this->getWordLike($this->arQueryEscape($phrase[$i])) . ') THEN 1 ELSE 0 END';
                 }
             }
         }
 
         // Handle normal $arg using lex's and regular expresion
-        $words = explode(' ', $arg);
+        $words = preg_split('/\s+/', trim($arg), -1, PREG_SPLIT_NO_EMPTY);
         foreach ($words as $word) {
-            if ($word != '') {
-                $wordOrder[] = 'CASE WHEN (' . $this->getWordRegExp($word) . ') THEN 1 ELSE 0 END';
+            if ($word !== '') {
+				$wordOrder[] = 'CASE WHEN (' . $this->getWordRegExp($this->arQueryEscape($word)) . ') THEN 1 ELSE 0 END';
             }
         }
-
-        $order = '((' . implode(') + (', $wordOrder) . ')) DESC';
+		
+		if (empty($wordOrder)) {
+            $order = '1 DESC';
+        } else {
+			$order = '((' . implode(') + (', $wordOrder) . ')) DESC';
+		}
 
         return $order;
     }
