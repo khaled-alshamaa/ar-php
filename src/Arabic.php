@@ -4204,7 +4204,7 @@ class Arabic
      * @param string  $str      Input Arabic document as a string
      * @param string  $keywords List of keywords higlited by search process
      * @param integer $int      Sentences value (see $mode effect also)
-     * @param integer $mode     Mode of sentences count [1|2] for "number" and "rate" modes respectively
+     * @param integer $mode     Mode of sentences count [1|2] for "percentage" and "number" modes respectively
      * @param integer $output   Output mode [1|2] for "summary" and "highlight" modes respectively
      *
      * @return string Output summary requested
