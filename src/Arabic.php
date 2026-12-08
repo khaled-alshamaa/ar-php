@@ -61,13 +61,13 @@ class Arabic
     public $version = '7.0.0';
 
     /** @var \Psr\SimpleCache\CacheInterface|null */
-    private $___psr16 = null;
+    private $psr16 = null;
 
     /** @var int|null Default TTL seconds for cached entries (null = no expiry) */
-    private $___psr16Ttl = 86400;
-    
+    private $psr16Ttl = 86400;
+
     /** @var array<> in-process cache for data files */
-    private $___resCache = array();
+    private $resCache = array();
 
     /** @var array<string> */
     private $arStandardPatterns = [];
@@ -200,9 +200,9 @@ class Arabic
 
     /** @var array<string> */
     private $frKeyboard = [];
-	
+
     /** @var array<string> */
-	private $keySwapMaps = [];
+    private $keySwapMaps = [];
 
     /** @var array<string> */
     private $soundexTransliteration = [];
@@ -458,7 +458,7 @@ class Arabic
 
     ///////////////////////////////////////////////////////////////////////////////////////////////
     // Replace manual file I/O with PSR-16 compatible caching mechanism
-    
+
     /*
         // composer.json (example)
         "require": {
@@ -479,69 +479,69 @@ class Arabic
      */
     public function withPsr16Cache($cache, $ttl = 86400)
     {
-        $this->___psr16 = $cache;
-        $this->___psr16Ttl = $ttl;
+        $this->psr16 = $cache;
+        $this->psr16Ttl = $ttl;
         return $this;
     }
-	
-	/**
-	 * Generate a PSR-16-compatible resource cache key.
-	 *
-	 * @param string $type     Resource representation: raw, json, or lines.
-	 * @param string $realPath Resolved absolute resource path.
-	 * @return string
-	 */
-	private function ___cacheKey($type, $realPath)
-	{
-		$stampPath = strncmp($realPath, 'phar://', 7) === 0 ? \Phar::running(false) : $realPath;
-		return hash(
-			'sha256',
-			'arphp:' . $this->version . ':' . $type . ':' .
-			$realPath . ':' . filemtime($stampPath)
-		);
-	}
 
-	private function ___resourcePath($name)
-	{
-		if (!is_string($name) || !preg_match('/\A[A-Za-z0-9_-]+\.(?:txt|json)\z/', $name)) {
-			throw new \InvalidArgumentException('Invalid resource name.');
-		}
+    /**
+     * Generate a PSR-16-compatible resource cache key.
+     *
+     * @param string $type     Resource representation: raw, json, or lines.
+     * @param string $realPath Resolved absolute resource path.
+     * @return string
+     */
+    private function ___cacheKey($type, $realPath)
+    {
+        $stampPath = strncmp($realPath, 'phar://', 7) === 0 ? \Phar::running(false) : $realPath;
+        return hash(
+            'sha256',
+            'arphp:' . $this->version . ':' . $type . ':' .
+            $realPath . ':' . filemtime($stampPath)
+        );
+    }
 
-		if (strncmp(__DIR__, 'phar://', 7) === 0) {
-			$path = __DIR__ . '/data/' . $name;
-		} else {
-			$base = realpath(__DIR__ . '/data');
-			if ($base === false) {
-				throw new \RuntimeException('Missing Ar-PHP data directory.');
-			}
-			$prefix = $base . DIRECTORY_SEPARATOR;
-			$path = realpath($prefix . $name);
-			if ($path === false || strpos($path, $prefix) !== 0) {
-				throw new \RuntimeException('Invalid resource path: ' . $name);
-			}
-		}
+    private function ___resourcePath($name)
+    {
+        if (!is_string($name) || !preg_match('/\A[A-Za-z0-9_-]+\.(?:txt|json)\z/', $name)) {
+            throw new \InvalidArgumentException('Invalid resource name.');
+        }
 
-		if (!is_file($path)) {
-			throw new \RuntimeException('Missing resource: ' . $name);
-		}
-		return $path;
-	}
-   
+        if (strncmp(__DIR__, 'phar://', 7) === 0) {
+            $path = __DIR__ . '/data/' . $name;
+        } else {
+            $base = realpath(__DIR__ . '/data');
+            if ($base === false) {
+                throw new \RuntimeException('Missing Ar-PHP data directory.');
+            }
+            $prefix = $base . DIRECTORY_SEPARATOR;
+            $path = realpath($prefix . $name);
+            if ($path === false || strpos($path, $prefix) !== 0) {
+                throw new \RuntimeException('Invalid resource path: ' . $name);
+            }
+        }
+
+        if (!is_file($path)) {
+            throw new \RuntimeException('Missing resource: ' . $name);
+        }
+        return $path;
+    }
+
     private function ___raw($relativePath)
     {
         $key = "raw:" . $relativePath;
-        if (array_key_exists($key, $this->___resCache)) {
-            return (string) $this->___resCache[$key];
+        if (array_key_exists($key, $this->resCache)) {
+            return (string) $this->resCache[$key];
         }
 
-		$real = $this->___resourcePath($relativePath);
+        $real = $this->___resourcePath($relativePath);
 
         $rawCacheKey = $this->___cacheKey('raw', $real);
-        if ($this->___psr16) {
+        if ($this->psr16) {
             try {
-                $cached = $this->___psr16->get($rawCacheKey);
+                $cached = $this->psr16->get($rawCacheKey);
                 if ($cached !== null) {
-                    $this->___resCache[$key] = $cached; // also fill in-process cache
+                    $this->resCache[$key] = $cached; // also fill in-process cache
                     return (string) $cached;
                 }
             } catch (\Psr\SimpleCache\InvalidArgumentException $e) {
@@ -556,11 +556,14 @@ class Arabic
         }
 
         // set PSR-16 + in-process caches
-        if ($this->___psr16) {
-            try { $this->___psr16->set($rawCacheKey, $raw, $this->___psr16Ttl); } 
-            catch (\Psr\SimpleCache\InvalidArgumentException $e) { /* ignore */ }
+        if ($this->psr16) {
+            try {
+                $this->psr16->set($rawCacheKey, $raw, $this->psr16Ttl);
+            } catch (\Psr\SimpleCache\InvalidArgumentException $e) {
+/* ignore */
+            }
         }
-        $this->___resCache[$key] = $raw;
+        $this->resCache[$key] = $raw;
 
         return $raw;
     }
@@ -568,21 +571,23 @@ class Arabic
     private function ___json($relativePath)
     {
         $key = "json:" . $relativePath;
-        if (array_key_exists($key, $this->___resCache)) {
-            return (array) $this->___resCache[$key];
+        if (array_key_exists($key, $this->resCache)) {
+            return (array) $this->resCache[$key];
         }
 
-		$real = $this->___resourcePath($relativePath);
+        $real = $this->___resourcePath($relativePath);
 
         $jsonCacheKey = $this->___cacheKey('json', $real);
-        if ($this->___psr16) {
+        if ($this->psr16) {
             try {
-                $cached = $this->___psr16->get($jsonCacheKey);
+                $cached = $this->psr16->get($jsonCacheKey);
                 if (is_array($cached)) {
-                    $this->___resCache[$key] = $cached; // hydrate in-process
+                    $this->resCache[$key] = $cached; // hydrate in-process
                     return $cached;
                 }
-            } catch (\Psr\SimpleCache\InvalidArgumentException $e) { /* ignore */ }
+            } catch (\Psr\SimpleCache\InvalidArgumentException $e) {
+/* ignore */
+            }
         }
 
         $raw = $this->___raw($relativePath); // will use PSR-16 for raw if available
@@ -591,11 +596,14 @@ class Arabic
             throw new \RuntimeException("Invalid JSON in '" . $relativePath . "': " . json_last_error_msg());
         }
 
-        if ($this->___psr16) {
-            try { $this->___psr16->set($jsonCacheKey, $data, $this->___psr16Ttl); }
-            catch (\Psr\SimpleCache\InvalidArgumentException $e) { /* ignore */ }
+        if ($this->psr16) {
+            try {
+                $this->psr16->set($jsonCacheKey, $data, $this->psr16Ttl);
+            } catch (\Psr\SimpleCache\InvalidArgumentException $e) {
+/* ignore */
+            }
         }
-        $this->___resCache[$key] = $data;
+        $this->resCache[$key] = $data;
 
         return $data;
     }
@@ -603,32 +611,39 @@ class Arabic
     private function ___lines($relativePath)
     {
         $key = "lines:" . $relativePath;
-        if (array_key_exists($key, $this->___resCache)) {
-            return (array) $this->___resCache[$key];
+        if (array_key_exists($key, $this->resCache)) {
+            return (array) $this->resCache[$key];
         }
 
-		$real = $this->___resourcePath($relativePath);
+        $real = $this->___resourcePath($relativePath);
 
         $linesCacheKey = $this->___cacheKey('lines', $real);
-        if ($this->___psr16) {
+        if ($this->psr16) {
             try {
-                $cached = $this->___psr16->get($linesCacheKey);
+                $cached = $this->psr16->get($linesCacheKey);
                 if (is_array($cached)) {
-                    $this->___resCache[$key] = $cached;
+                    $this->resCache[$key] = $cached;
                     return $cached;
                 }
-            } catch (\Psr\SimpleCache\InvalidArgumentException $e) { /* ignore */ }
+            } catch (\Psr\SimpleCache\InvalidArgumentException $e) {
+/* ignore */
+            }
         }
 
         $raw = $this->___raw($relativePath);
         $lines = preg_split("/\r\n|\r|\n/", $raw);
-        if ($lines === false) { $lines = array(); }
-
-        if ($this->___psr16) {
-            try { $this->___psr16->set($linesCacheKey, $lines, $this->___psr16Ttl); }
-            catch (\Psr\SimpleCache\InvalidArgumentException $e) { /* ignore */ }
+        if ($lines === false) {
+            $lines = array();
         }
-        $this->___resCache[$key] = $lines;
+
+        if ($this->psr16) {
+            try {
+                $this->psr16->set($linesCacheKey, $lines, $this->psr16Ttl);
+            } catch (\Psr\SimpleCache\InvalidArgumentException $e) {
+/* ignore */
+            }
+        }
+        $this->resCache[$key] = $lines;
 
         return $lines;
     }
@@ -661,8 +676,8 @@ class Arabic
     private function arNamesInit()
     {
         if ($this->arNamesLoad === false) {
-			$this->arFemaleNames = array_fill_keys($this->___lines('ar_female.txt'), true);
-			$this->arMaleNames   = array_fill_keys($this->___lines('ar_male.txt'), true);
+            $this->arFemaleNames = array_fill_keys($this->___lines('ar_female.txt'), true);
+            $this->arMaleNames   = array_fill_keys($this->___lines('ar_male.txt'), true);
             $this->arNamesLoad   = true;
         }
     }
@@ -981,8 +996,8 @@ class Arabic
                 $this->frKeyboard[$index] = (string)$key['text'];
             }
 
-			$this->arLogodd = $this->___json('logodd_ar.json');
-			$this->enLogodd = $this->___json('logodd_en.json');
+            $this->arLogodd = $this->___json('logodd_ar.json');
+            $this->enLogodd = $this->___json('logodd_en.json');
 
             $this->arKeySwapLoad = true;
         }
@@ -1019,18 +1034,18 @@ class Arabic
     private function arGlyphsInit()
     {
         if ($this->arGlyphsLoad === false) {
-			$vowels = [
-				'FATHATAN' => "\xD9\x8B", // U+064B: tanween fatha
-				'DAMMATAN' => "\xD9\x8C", // U+064C: tanween damma
-				'KASRATAN' => "\xD9\x8D", // U+064D: tanween kasra
-				'FATHA'    => "\xD9\x8E", // U+064E
-				'DAMMA'    => "\xD9\x8F", // U+064F
-				'KASRA'    => "\xD9\x90", // U+0650
-				'SHADDA'   => "\xD9\x91", // U+0651
-				'SUKUN'    => "\xD9\x92", // U+0652
-			];
+            $vowels = [
+                'FATHATAN' => "\xD9\x8B", // U+064B: tanween fatha
+                'DAMMATAN' => "\xD9\x8C", // U+064C: tanween damma
+                'KASRATAN' => "\xD9\x8D", // U+064D: tanween kasra
+                'FATHA'    => "\xD9\x8E", // U+064E
+                'DAMMA'    => "\xD9\x8F", // U+064F
+                'KASRA'    => "\xD9\x90", // U+0650
+                'SHADDA'   => "\xD9\x91", // U+0651
+                'SUKUN'    => "\xD9\x92", // U+0652
+            ];
 
-			$this->arGlyphsVowel = implode('', $vowels);
+            $this->arGlyphsVowel = implode('', $vowels);
 
             // Arabic Presentation Forms-B (https://en.wikipedia.org/wiki/Arabic_Presentation_Forms-B)
             // Contextual forms (https://en.wikipedia.org/wiki/Arabic_script_in_Unicode#Contextual_forms)
@@ -1240,44 +1255,46 @@ class Arabic
      * @author Khaled Al-Sham'aa <khaled@ar-php.org>
      */
     public function strtotime($text, $now)
-	{
-		$this->arStrToTimeInit();
+    {
+        $this->arStrToTimeInit();
 
-		foreach ($this->hj as $i => $monthName) {
-			if (strpos($text, $monthName) === false) {
-				continue;
-			}
+        foreach ($this->hj as $i => $monthName) {
+            if (strpos($text, $monthName) === false) {
+                continue;
+            }
 
-			$dateText   = str_replace($this->numeralHindu, $this->numeralArabic, $text);
-			$dateText   = str_replace($this->numeralPersian, $this->numeralArabic, $dateText);
-			$month      = preg_quote($monthName, '~');
-			$day        = '(?<![0-9])([0-9]{1,2})(?![0-9])';
-			$year       = '([0-9]{4})(?![0-9])';
-			$dayFirst   = '~' . $day . '[^0-9]*' . $month . '[^0-9]*' . $year . '~u';
-			$monthFirst = '~' . $month . '[^0-9]*' . $day . '[^0-9]+' . $year . '~u';
+            $dateText   = str_replace($this->numeralHindu, $this->numeralArabic, $text);
+            $dateText   = str_replace($this->numeralPersian, $this->numeralArabic, $dateText);
+            $month      = preg_quote($monthName, '~');
+            $day        = '(?<![0-9])([0-9]{1,2})(?![0-9])';
+            $year       = '([0-9]{4})(?![0-9])';
+            $dayFirst   = '~' . $day . '[^0-9]*' . $month . '[^0-9]*' . $year . '~u';
+            $monthFirst = '~' . $month . '[^0-9]*' . $day . '[^0-9]+' . $year . '~u';
 
-			if (!preg_match($dayFirst, $dateText, $match) &&
-				!preg_match($monthFirst, $dateText, $match)) {
-				return false;
-			}
+            if (
+                !preg_match($dayFirst, $dateText, $match) &&
+                !preg_match($monthFirst, $dateText, $match)
+            ) {
+                return false;
+            }
 
-			$d = (int)$match[1];
-			$y = (int)$match[2];
-			if ($d < 1 || $d > 30) {
-				return false;
-			}
+            $d = (int)$match[1];
+            $y = (int)$match[2];
+            if ($d < 1 || $d > 30) {
+                return false;
+            }
 
-			$fix = $this->mktimeCorrection($i + 1, $y);
-			return $this->mktime(0, 0, 0, $i + 1, $d, $y, $fix);
-		}
+            $fix = $this->mktimeCorrection($i + 1, $y);
+            return $this->mktime(0, 0, 0, $i + 1, $d, $y, $fix);
+        }
 
-		$text    = preg_replace($this->strToTimePatterns, $this->strToTimeReplacements, $text);
-		$text    = str_replace($this->strToTimeSearch, $this->strToTimeReplace, $text);
-		$pattern = '[ابتثجحخدذرزسشصضطظعغفقكلمنهوي]';
-		$text    = preg_replace("/$pattern/", '', $text);
+        $text    = preg_replace($this->strToTimePatterns, $this->strToTimeReplacements, $text);
+        $text    = str_replace($this->strToTimeSearch, $this->strToTimeReplace, $text);
+        $pattern = '[ابتثجحخدذرزسشصضطظعغفقكلمنهوي]';
+        $text    = preg_replace("/$pattern/", '', $text);
 
-		return strtotime($text, $now);
-	}
+        return strtotime($text, $now);
+    }
 
     /////////////////////////////////////// Mktime ////////////////////////////////////////////////
 
@@ -1416,19 +1433,19 @@ class Arabic
     {
         $this->arTransliterateInit();
 
-		// Transliteration needs the character locale, not every locale category.
-		$previousLocale = setlocale(LC_CTYPE, 0);
+        // Transliteration needs the character locale, not every locale category.
+        $previousLocale = setlocale(LC_CTYPE, 0);
 
-		try {
-			setlocale(LC_CTYPE, $locale);
+        try {
+            setlocale(LC_CTYPE, $locale);
 
-			$string = iconv("UTF-8", "ASCII//TRANSLIT", $string);
-		} finally {
-			if ($previousLocale !== false) {
-				setlocale(LC_CTYPE, $previousLocale);
-			}
-		}
-		
+            $string = iconv("UTF-8", "ASCII//TRANSLIT", $string);
+        } finally {
+            if ($previousLocale !== false) {
+                setlocale(LC_CTYPE, $previousLocale);
+            }
+        }
+
         $string = preg_replace('/[^\w\s]/', '', $string);
         $string = strtolower($string);
         $words    = explode(' ', $string);
@@ -1469,16 +1486,26 @@ class Arabic
     public function ar2en($string, $standard = 'UNGEGN')
     {
         if ($standard === 'ALA-LC') {
-			/*
-			List of word options and when to use it:
-			vocalized: Supply the Arabic spelling with short vowels. Its base letters and explicit internal joining breaks must match the source.
-			construct => true: Mark the first element of an iḍāfah. Its final ة becomes t, as in Wizārat. An ordinary final ة becomes h.
-			capitalize => true: Capitalize the first Latin letter of a name or title word, including one following ‘ayn or al-.
-			personalName => true: Capitalize a name and apply rule 24 where appropriate. بَهْجَة as a capitalized common noun gives Bahjah. As a personal name it gives Bahjat.
-			keepEnding => true: Retain the written final vowel or tanwīn for a connected verb, pronoun, particle, verse, adverb or defective noun. For example, فَجْأَةً gives faj’atan. Ordinary noun case endings drop by default. An explicit false requests pause for an otherwise retained final maqṣūrah with tanwīn.
-			prefixes => ['wa']: Identify an inseparable prefix when the spelling could also start a root. Accepted values in written order are wa, fa, bi, ka, li, la, sa, lā, and the modern name element bin. For example, وَمَعَهُ with ['prefixes' => ['wa'], 'keepEnding' => true] gives wa-ma‘ahu.
-			cheh => 'zh': Select the regional value zh for چ in this word. The default is ch.
-			*/
+            /*
+            List of word options and when to use it:
+            vocalized:            Supply the Arabic spelling with short vowels. Its base letters and explicit
+                                  internal joining breaks must match the source.
+            construct => true:    Mark the first element of an iḍāfah. Its final ة becomes t, as in Wizārat.
+                                  An ordinary final ة becomes h.
+            capitalize => true:   Capitalize the first Latin letter of a name or title word, including one
+                                  following ‘ayn or al-.
+            personalName => true: Capitalize a name and apply rule 24 where appropriate. بَهْجَة as a capitalized
+                                  common noun gives Bahjah. As a personal name it gives Bahjat.
+            keepEnding => true:   Retain the written final vowel or tanwīn for a connected verb, pronoun, particle,
+                                  verse, adverb or defective noun. For example, فَجْأَةً gives faj’atan. Ordinary noun
+                                  case endings drop by default. An explicit false requests pause for an otherwise
+                                  retained final maqṣūrah with tanwīn.
+            prefixes => ['wa']:   Identify an inseparable prefix when the spelling could also start a root. Accepted
+                                  values in written order are wa, fa, bi, ka, li, la, sa, lā, and the modern name
+                                  element bin. For example, وَمَعَهُ with ['prefixes' => ['wa'], 'keepEnding' => true]
+                                  gives wa-ma‘ahu.
+            cheh => 'zh':         Select the regional value zh for چ in this word. The default is ch.
+            */
             return $this->romanizeAlaLc($string, array_fill(0, count(explode(' ', $string)), ['capitalize' => true]));
         }
 
@@ -1506,7 +1533,7 @@ class Arabic
         }
 
         for ($i = 0; $i < $wordsMax; $i++) {
-			$words[$i] = strtr($words[$i], ['ة' => 'ت']);
+            $words[$i] = strtr($words[$i], ['ة' => 'ت']);
         }
 
         foreach ($words as $word) {
@@ -1888,7 +1915,7 @@ class Arabic
      */
     public function dateCorrection($time)
     {
-		$this->arDateInit();
+        $this->arDateInit();
 
         list($gY, $gM, $gD) = explode(' ', date('Y m d', $time));
         list($y, $m, $d)    = $this->arDateGregToIslamic((int)$gY, (int)$gM, (int)$gD);
@@ -2078,8 +2105,8 @@ class Arabic
         $iso  = strtoupper($iso);
         $lang = strtolower($lang);
 
-		$negative = $number < 0;
-		$number   = sprintf("%.{$this->arNumberCurrency[$iso]['decimals']}F", abs($number));
+        $negative = $number < 0;
+        $number   = sprintf("%.{$this->arNumberCurrency[$iso]['decimals']}F", abs($number));
         $temp     = explode('.', $number);
         $string   = '';
 
@@ -2107,9 +2134,9 @@ class Arabic
             }
         }
 
-		if ($negative && $string !== '') {
-			$string = ($lang === 'ar' ? 'سالب ' : '-') . $string;
-		}
+        if ($negative && $string !== '') {
+            $string = ($lang === 'ar' ? 'سالب ' : '-') . $string;
+        }
 
         return $string;
     }
@@ -2490,12 +2517,12 @@ class Arabic
     {
         $this->arKeySwapInit();
 
-		$text = stripslashes($text);
-		$direction = $in . '-' . $out;
+        $text = stripslashes($text);
+        $direction = $in . '-' . $out;
 
-		if (isset($this->keySwapMaps[$direction])) {
-			return strtr($text, $this->keySwapMaps[$direction]);
-		}
+        if (isset($this->keySwapMaps[$direction])) {
+            return strtr($text, $this->keySwapMaps[$direction]);
+        }
 
         $inputMap  = [];
         $outputMap = [];
@@ -2524,15 +2551,15 @@ class Arabic
                 break;
         }
 
-		$map = [];
-		foreach ($inputMap as $key => $char) {
-			if (mb_strlen($char, 'UTF-8') === 1 && !isset($map[$char])) {
-				$map[$char] = $outputMap[$key];
-			}
-		}
+        $map = [];
+        foreach ($inputMap as $key => $char) {
+            if (mb_strlen($char, 'UTF-8') === 1 && !isset($map[$char])) {
+                $map[$char] = $outputMap[$key];
+            }
+        }
 
-		$this->keySwapMaps[$direction] = $map;
-		return strtr($text, $map);
+        $this->keySwapMaps[$direction] = $map;
+        return strtr($text, $map);
     }
 
     /**
@@ -2684,12 +2711,12 @@ class Arabic
      */
     public function setSoundexLen($integer)
     {
-		$integer = (int)$integer;
-		
+        $integer = (int)$integer;
+
         if ($integer > 0) {
             $this->soundexLen = $integer;
         }
-		
+
         return $this;
     }
 
@@ -2899,34 +2926,34 @@ class Arabic
         $this->arGlyphs[$char]["prevLink"] = $prevLink;
         $this->arGlyphs[$char]["nextLink"] = $nextLink;
     }
-	
-	// Single-code-point ligatures: isolated and final forms.
-	// Explicit UTF-8 bytes avoid visually ambiguous source characters.
-	// Ordinary Lam followed by the appropriate Alef variant.
-	private function expandLamAlefPresentationForms($text)
-	{
-		return strtr($text, [
-			"\xEF\xBB\xB5" => 'لآ', // U+FEF5
-			"\xEF\xBB\xB6" => 'لآ', // U+FEF6
-			"\xEF\xBB\xB7" => 'لأ', // U+FEF7
-			"\xEF\xBB\xB8" => 'لأ', // U+FEF8
-			"\xEF\xBB\xB9" => 'لإ', // U+FEF9
-			"\xEF\xBB\xBA" => 'لإ', // U+FEFA
-			"\xEF\xBB\xBB" => 'لا', // U+FEFB
-			"\xEF\xBB\xBC" => 'لا', // U+FEFC
-		]);
-	}
-	
-	private function combineLegacyShaddaMarks($visualText)
-	{
-		return strtr($visualText, [
-			"\xD9\x91\xD9\x8C" => "\xEF\xB1\x9E", // U+FC5E: shadda + dammatan
-			"\xD9\x91\xD9\x8D" => "\xEF\xB1\x9F", // U+FC5F: shadda + kasratan
-			"\xD9\x91\xD9\x8E" => "\xEF\xB1\xA0", // U+FC60: shadda + fatha
-			"\xD9\x91\xD9\x8F" => "\xEF\xB1\xA1", // U+FC61: shadda + damma
-			"\xD9\x91\xD9\x90" => "\xEF\xB1\xA2", // U+FC62: shadda + kasra
-		]);
-	}
+
+    // Single-code-point ligatures: isolated and final forms.
+    // Explicit UTF-8 bytes avoid visually ambiguous source characters.
+    // Ordinary Lam followed by the appropriate Alef variant.
+    private function expandLamAlefPresentationForms($text)
+    {
+        return strtr($text, [
+            "\xEF\xBB\xB5" => 'لآ', // U+FEF5
+            "\xEF\xBB\xB6" => 'لآ', // U+FEF6
+            "\xEF\xBB\xB7" => 'لأ', // U+FEF7
+            "\xEF\xBB\xB8" => 'لأ', // U+FEF8
+            "\xEF\xBB\xB9" => 'لإ', // U+FEF9
+            "\xEF\xBB\xBA" => 'لإ', // U+FEFA
+            "\xEF\xBB\xBB" => 'لا', // U+FEFB
+            "\xEF\xBB\xBC" => 'لا', // U+FEFC
+        ]);
+    }
+
+    private function combineLegacyShaddaMarks($visualText)
+    {
+        return strtr($visualText, [
+            "\xD9\x91\xD9\x8C" => "\xEF\xB1\x9E", // U+FC5E: shadda + dammatan
+            "\xD9\x91\xD9\x8D" => "\xEF\xB1\x9F", // U+FC5F: shadda + kasratan
+            "\xD9\x91\xD9\x8E" => "\xEF\xB1\xA0", // U+FC60: shadda + fatha
+            "\xD9\x91\xD9\x8F" => "\xEF\xB1\xA1", // U+FC61: shadda + damma
+            "\xD9\x91\xD9\x90" => "\xEF\xB1\xA2", // U+FC62: shadda + kasra
+        ]);
+    }
 
     /**
      * Convert Arabic string into glyph joining in UTF-8 hexadecimals stream
@@ -2949,14 +2976,16 @@ class Arabic
 
         $open_range  = ')]>}';
         $close_range = '([<{';
-		$brackets    = $open_range . $close_range;
-		$flipped     = $close_range . $open_range;
+        $brackets    = $open_range . $close_range;
+        $flipped     = $close_range . $open_range;
 
         $_temp = mb_strlen($str);
 
-		// split the given string to an array of chars
-		$chars = preg_split('//u', $str, -1, PREG_SPLIT_NO_EMPTY);
-        if ($chars === false) { $chars = []; }
+        // split the given string to an array of chars
+        $chars = preg_split('//u', $str, -1, PREG_SPLIT_NO_EMPTY);
+        if ($chars === false) {
+            $chars = [];
+        }
 
         $max = count($chars);
 
@@ -2992,11 +3021,11 @@ class Arabic
             }
 
             // handle the case of open and close brackets (flip them)
-			$pos = strpos($brackets, $crntChar);
-			if ($pos !== false) {
-				$output .= $flipped[$pos];
-				continue;
-			}			
+            $pos = strpos($brackets, $crntChar);
+            if ($pos !== false) {
+                $output .= $flipped[$pos];
+                continue;
+            }
 
             // if it is an English char, then show it as it is
             if (ord($crntChar[0]) < 128) {
@@ -3005,54 +3034,69 @@ class Arabic
                 continue;
             }
 
-			// Emit the lam–alef ligature at the alef without discarding marks.
-			if (mb_strpos('آأإا', $crntChar) !== false) {
-				$lamIndex = $i - 1;
-				while ($lamIndex >= 0 && mb_strpos($this->arGlyphsVowel, $chars[$lamIndex]) !== false) {
-					$lamIndex--;
-				}
+            // Emit the lam–alef ligature at the alef without discarding marks.
+            if (mb_strpos('آأإا', $crntChar) !== false) {
+                $lamIndex = $i - 1;
+                while ($lamIndex >= 0 && mb_strpos($this->arGlyphsVowel, $chars[$lamIndex]) !== false) {
+                    $lamIndex--;
+                }
 
-				if ($lamIndex >= 0 && $chars[$lamIndex] === 'ل') {
-					$beforeLam = $lamIndex - 1;
-					while ($beforeLam >= 0 && mb_strpos($this->arGlyphsVowel, $chars[$beforeLam]) !== false) {
-						$beforeLam--;
-					}
+                if ($lamIndex >= 0 && $chars[$lamIndex] === 'ل') {
+                    $beforeLam = $lamIndex - 1;
+                    while ($beforeLam >= 0 && mb_strpos($this->arGlyphsVowel, $chars[$beforeLam]) !== false) {
+                        $beforeLam--;
+                    }
 
-					$form = $beforeLam >= 0 && !empty($this->arGlyphs[$chars[$beforeLam]]['prevLink']) ? 1 : 0;
-					for ($mark = $i - 1; $mark > $lamIndex; $mark--) {
-						$output .= $chars[$mark];
-					}
+                    $form = $beforeLam >= 0 && !empty($this->arGlyphs[$chars[$beforeLam]]['prevLink']) ? 1 : 0;
+                    for ($mark = $i - 1; $mark > $lamIndex; $mark--) {
+                        $output .= $chars[$mark];
+                    }
 
-					$ligature = 'ل' . $crntChar;
-					$output .= '&#x' . $this->arGlyphs[$ligature][$form] . ';';
-					$nextChar = $ligature;
-					$i = $lamIndex;
-					continue;
-				}
-			}
+                    $ligature = 'ل' . $crntChar;
+                    $output .= '&#x' . $this->arGlyphs[$ligature][$form] . ';';
+                    $nextChar = $ligature;
+                    $i = $lamIndex;
+                    continue;
+                }
+            }
 
             // handle the case of HARAKAT
             if (mb_strpos($this->arGlyphsVowel, $crntChar) !== false) {
-                
                 /*
-				// Insert Zero Width Non-Joiner (U+200C) to improve rendering
+                // Insert Zero Width Non-Joiner (U+200C) to improve rendering
                 if (mb_strpos($this->arGlyphsVowel, $chars[$i - 1]) !== false) {
                     //$output .= '&#x200B;';
                 }
-				*/
+                */
 
                 // Unicode Arabic Range (0600–06FF): Tashkil from ISO 8859-6
                 switch ($crntChar) {
-                    case 'ً': $output .= '&#x064B;'; break;
-                    case 'ٌ': $output .= '&#x064C;'; break;
-                    case 'ٍ': $output .= '&#x064D;'; break;
-                    case 'َ': $output .= '&#x064E;'; break;
-                    case 'ُ': $output .= '&#x064F;'; break;
-                    case 'ِ': $output .= '&#x0650;'; break;
-                    case 'ّ': $output .= '&#x0651;'; break;
-                    case 'ْ': $output .= '&#x0652;'; break;
+                    case 'ً':
+                        $output .= '&#x064B;';
+                        break;
+                    case 'ٌ':
+                        $output .= '&#x064C;';
+                        break;
+                    case 'ٍ':
+                        $output .= '&#x064D;';
+                        break;
+                    case 'َ':
+                        $output .= '&#x064E;';
+                        break;
+                    case 'ُ':
+                        $output .= '&#x064F;';
+                        break;
+                    case 'ِ':
+                        $output .= '&#x0650;';
+                        break;
+                    case 'ّ':
+                        $output .= '&#x0651;';
+                        break;
+                    case 'ْ':
+                        $output .= '&#x0652;';
+                        break;
                 }
-                
+
                 continue;
             }
 
@@ -3076,8 +3120,10 @@ class Arabic
             // next char will be the current one before loop (we are going backword to manage right-to-left presenting)
             $nextChar = $crntChar;
         }
-		
-		if (strlen($number) > 0) $output .= $number;
+
+        if (strlen($number) > 0) {
+            $output .= $number;
+        }
 
         // from Arabic Presentation Forms-B, Range: FE70-FEFF,
         // file "UFE70.pdf" (in reversed order)
@@ -3085,8 +3131,8 @@ class Arabic
         // Example: $output = strtr($output, ['&#xFEA0;&#xFEDF;' => '&#xFCC9;']);
         // Lam Jeem
         $output = $this->arGlyphsDecodeEntities($output, $exclude = ['&']);
-		
-		//$output = $this->combineLegacyShaddaMarks($output);
+
+        //$output = $this->combineLegacyShaddaMarks($output);
 
         return $output;
     }
@@ -3108,12 +3154,12 @@ class Arabic
      */
     public function utf8Glyphs($text, $max_chars = 50, $hindo = true, $forcertl = false)
     {
-		$max_chars = (int)$max_chars;
-		if ($max_chars < 1) {
-			throw new \InvalidArgumentException('Line width must be at least one character.');
-		}
+        $max_chars = (int)$max_chars;
+        if ($max_chars < 1) {
+            throw new \InvalidArgumentException('Line width must be at least one character.');
+        }
 
-		$lines = [];
+        $lines = [];
         $pairs = [];
 
         $harakat = ['َ', 'ً', 'ُ', 'ٌ', 'ِ', 'ٍ'];
@@ -3121,44 +3167,45 @@ class Arabic
             $pairs["ّ$haraka"] = "{$haraka}ّ";
         }
 
-		$text = strtr($this->expandLamAlefPresentationForms($text), $pairs);
+        $text = strtr($this->expandLamAlefPresentationForms($text), $pairs);
 
         // process by line required for bidi in RTL case
         $userLines = explode("\n", $text);
 
-		foreach ($userLines as $line) {
-			do {
-				if (mb_strlen($line) <= $max_chars) {
-					$lines[] = $line;
-					break;
-				}
+        foreach ($userLines as $line) {
+            do {
+                if (mb_strlen($line) <= $max_chars) {
+                    $lines[] = $line;
+                    break;
+                }
 
-				$window  = mb_substr($line, 0, $max_chars + 1);
-				$space   = mb_strrpos($window, ' ');
-				$atSpace = $space !== false && $space > 0;
-				$cut     = $atSpace ? $space : $max_chars;
+                $window  = mb_substr($line, 0, $max_chars + 1);
+                $space   = mb_strrpos($window, ' ');
+                $atSpace = $space !== false && $space > 0;
+                $cut     = $atSpace ? $space : $max_chars;
 
-				$head = mb_substr($line, 0, $cut);
-				$tail = mb_substr($line, $atSpace ? $cut + 1 : $cut);
+                $head = mb_substr($line, 0, $cut);
+                $tail = mb_substr($line, $atSpace ? $cut + 1 : $cut);
 
-				// Keep a base character and its combining marks on the same line.
-				if (!$atSpace && preg_match('/\A\p{M}+/u', $tail, $leadingMarks) === 1) {
-					if (preg_match('/[^\p{M}]\p{M}*\z/u', $head, $cluster, PREG_OFFSET_CAPTURE) === 1
-						&& $cluster[0][1] > 0
-					) {
-						$tail = $cluster[0][0] . $tail;
-						$head = substr($head, 0, $cluster[0][1]);
-					} else {
-						// Consume an oversized first cluster in one step.
-						$head .= $leadingMarks[0];
-						$tail = substr($tail, strlen($leadingMarks[0]));
-					}
-				}
+                // Keep a base character and its combining marks on the same line.
+                if (!$atSpace && preg_match('/\A\p{M}+/u', $tail, $leadingMarks) === 1) {
+                    if (
+                        preg_match('/[^\p{M}]\p{M}*\z/u', $head, $cluster, PREG_OFFSET_CAPTURE) === 1
+                        && $cluster[0][1] > 0
+                    ) {
+                        $tail = $cluster[0][0] . $tail;
+                        $head = substr($head, 0, $cluster[0][1]);
+                    } else {
+                        // Consume an oversized first cluster in one step.
+                        $head .= $leadingMarks[0];
+                        $tail = substr($tail, strlen($leadingMarks[0]));
+                    }
+                }
 
-				$lines[] = $head;
-				$line = $tail;
-			} while ($line !== '');
-		}
+                $lines[] = $head;
+                $line = $tail;
+            } while ($line !== '');
+        }
 
         $outLines = [];
 
@@ -3250,13 +3297,13 @@ class Arabic
      */
     private function arGlyphsDecodeEntities($text, $exclude = [])
     {
-		static $table = null;
-		
+        static $table = null;
+
         if ($table === null) {
-			// Get all named HTML entities.
+            // Get all named HTML entities.
             $table = array_flip(get_html_translation_table(HTML_ENTITIES, ENT_COMPAT, 'UTF-8'));
-			
-			// Add apostrophe (XML)
+
+            // Add apostrophe (XML)
             $table['&apos;'] = "'";
         }
 
@@ -3419,7 +3466,7 @@ class Arabic
         return $fields;
     }
 
-	/**
+    /**
      * Escape a literal value for MySQL single-quoted string interpolation.
      *
      * @param string $str
@@ -3432,7 +3479,7 @@ class Arabic
 
         return strtr((string)$str, array_combine($search, $replace));
     }
-	
+
     /**
      * Build WHERE section of the SQL statement using defind lex's rules, search
      * mode [AND | OR], and handle also phrases (inclosed by "") using normal
@@ -3446,7 +3493,7 @@ class Arabic
     public function arQueryWhereCondition($arg)
     {
         $sql = '';
-		$wordCondition = [];
+        $wordCondition = [];
 
         // Check if there are phrases in $arg should handle as it is
         $phrase = explode('"', (string)$arg);
@@ -3471,15 +3518,15 @@ class Arabic
 
         // Handle normal $arg using lex's and regular expresion
         $words = preg_split('/\s+/', trim($arg));
-		$words = preg_split('/\s+/', trim($arg), -1, PREG_SPLIT_NO_EMPTY);
-		
+        $words = preg_split('/\s+/', trim($arg), -1, PREG_SPLIT_NO_EMPTY);
+
         $exclude    = ['(', ')', '[', ']', '{', '}', ',', ';', ':', '?', '!', '،', '؛', '؟'];
         $excludeMap = array_fill_keys($exclude, '');
 
         foreach ($words as $word) {
             // Take off all the punctuation
-			$word = strtr($word, $excludeMap);
-			
+            $word = strtr($word, $excludeMap);
+
             if ($word !== '') {
                 $wordCondition[] = $this->getWordRegExp($this->arQueryEscape($word));
             }
@@ -3506,7 +3553,7 @@ class Arabic
      * @return string sub SQL condition (for internal use)
      * @author Khaled Al-Sham'aa <khaled@ar-php.org>
      */
-    private function getWordRegExp($arg, $useLike = true) 
+    private function getWordRegExp($arg, $useLike = true)
     {
         $arg = $this->arQueryLex($arg);
         $argLike = preg_replace('/\(([^()]|(?R))*\)\??/', '', $arg);
@@ -3568,7 +3615,8 @@ class Arabic
                     $arg .= $phrase[$i];
                 } elseif ($i % 2 == 1 && $phrase[$i] !== '') {
                     // Handle phrases using reqular LIKE matching in MySQL
-					$wordOrder[] = 'CASE WHEN (' . $this->getWordLike($this->arQueryEscape($phrase[$i])) . ') THEN 1 ELSE 0 END';
+                    $wordOrder[] = 'CASE WHEN (' . $this->getWordLike($this->arQueryEscape($phrase[$i])) .
+                                   ') THEN 1 ELSE 0 END';
                 }
             }
         }
@@ -3577,15 +3625,16 @@ class Arabic
         $words = preg_split('/\s+/', trim($arg), -1, PREG_SPLIT_NO_EMPTY);
         foreach ($words as $word) {
             if ($word !== '') {
-				$wordOrder[] = 'CASE WHEN (' . $this->getWordRegExp($this->arQueryEscape($word)) . ') THEN 1 ELSE 0 END';
+                $wordOrder[] = 'CASE WHEN (' . $this->getWordRegExp($this->arQueryEscape($word)) .
+                               ') THEN 1 ELSE 0 END';
             }
         }
-		
-		if (empty($wordOrder)) {
+
+        if (empty($wordOrder)) {
             $order = '1 DESC';
         } else {
-			$order = '((' . implode(') + (', $wordOrder) . ')) DESC';
-		}
+            $order = '((' . implode(') + (', $wordOrder) . ')) DESC';
+        }
 
         return $order;
     }
@@ -4056,7 +4105,7 @@ class Arabic
         $denominator = (cos(deg2rad($latitude)) * tan(deg2rad($K_latitude))) -
                        (sin(deg2rad($latitude)) * cos(deg2rad($K_longitude - $longitude)));
 
-		return fmod(rad2deg(atan2($numerator, $denominator)) + 360.0, 360.0);
+        return fmod(rad2deg(atan2($numerator, $denominator)) + 360.0, 360.0);
     }
 
     /**
@@ -4069,25 +4118,25 @@ class Arabic
      * @return float Equivalent float number in degree unit scale (e.g. -12.5822 value)
      * @author Khaled Al-Sham'aa <khaled@ar-php.org>
      */
-	public function dms2dd($value)
-	{
-		$pattern = "/\A(\d{1,3})°(?:(\d{1,2})')?(?:(\d{1,2})\")?([NSEW])\z/i";
-		if (preg_match($pattern, trim($value), $m) !== 1) {
-			throw new \InvalidArgumentException('Invalid DMS coordinate.');
-		}
+    public function dms2dd($value)
+    {
+        $pattern = "/\A(\d{1,3})°(?:(\d{1,2})')?(?:(\d{1,2})\")?([NSEW])\z/i";
+        if (preg_match($pattern, trim($value), $m) !== 1) {
+            throw new \InvalidArgumentException('Invalid DMS coordinate.');
+        }
 
-		$minutes = (int)$m[2];
-		$seconds = (int)$m[3];
-		$degrees = (float)$m[1] + $minutes / 60 + $seconds / 3600;
-		$direction = strtoupper($m[4]);
-		$limit = ($direction === 'N' || $direction === 'S') ? 90 : 180;
+        $minutes = (int)$m[2];
+        $seconds = (int)$m[3];
+        $degrees = (float)$m[1] + $minutes / 60 + $seconds / 3600;
+        $direction = strtoupper($m[4]);
+        $limit = ($direction === 'N' || $direction === 'S') ? 90 : 180;
 
-		if ($minutes >= 60 || $seconds >= 60 || $degrees > $limit) {
-			throw new \InvalidArgumentException('Coordinate outside its allowed range.');
-		}
+        if ($minutes >= 60 || $seconds >= 60 || $degrees > $limit) {
+            throw new \InvalidArgumentException('Coordinate outside its allowed range.');
+        }
 
-		return ($direction === 'S' || $direction === 'W') ? -$degrees : $degrees;
-	}
+        return ($direction === 'S' || $direction === 'W') ? -$degrees : $degrees;
+    }
 
     /**
      * Convert coordinates presented in float number in degree unit scale
@@ -4206,17 +4255,17 @@ class Arabic
         $minRank                 = $this->arSummaryMinAcceptedRank($sentences, $ranks, $int, $maxChars);
         $totalSentences          = count($ranks);
 
-		for ($i = 0; $i < $totalSentences; $i++) {
-			$selected = $ranks[$i] >= $minRank;
-			if ($output == 1) {
-				if ($selected) {
-					$summary .= ' ' . $sentences[$i];
-				}
-			} elseif ($output == 2) {
-				$html = htmlspecialchars($sentences[$i], ENT_NOQUOTES | ENT_SUBSTITUTE, 'UTF-8');
-				$summary .= $selected ? '<mark>' . $html . '</mark>' : $html;
-			}
-		}
+        for ($i = 0; $i < $totalSentences; $i++) {
+            $selected = $ranks[$i] >= $minRank;
+            if ($output == 1) {
+                if ($selected) {
+                    $summary .= ' ' . $sentences[$i];
+                }
+            } elseif ($output == 2) {
+                $html = htmlspecialchars($sentences[$i], ENT_NOQUOTES | ENT_SUBSTITUTE, 'UTF-8');
+                $summary .= $selected ? '<mark>' . $html . '</mark>' : $html;
+            }
+        }
 
         if ($output == 2) {
             $summary = strtr($summary, ["\n" => '<br />']);
@@ -4546,10 +4595,10 @@ class Arabic
 
         $i = -1;
         while (++$i < $max) {
-			$cDec = ord($str[$i]);
+            $cDec = ord($str[$i]);
 
             if ($html == true) {
-				if ($cDec == 60 && isset($str[$i + 1]) && $str[$i + 1] !== ' ') {
+                if ($cDec == 60 && isset($str[$i + 1]) && $str[$i + 1] !== ' ') {
                     $htmlFlag = true;
                 } elseif ($htmlFlag == true && $cDec == 62) {
                     $htmlFlag = false;
@@ -4570,7 +4619,7 @@ class Arabic
             }
 
             if ($i > 0) {
-				$pDec = ord($str[$i - 1]);
+                $pDec = ord($str[$i - 1]);
             } else {
                 $pDec = null;
             }
@@ -4582,7 +4631,7 @@ class Arabic
                         $arFlag  = true;
                         // include the previous open bracket ( if it is exists
                         $sp = strlen(rtrim(substr($str, 0, $i - 1))) - 1;
-						if ($sp >= 0 && $str[$sp] == '(') {
+                        if ($sp >= 0 && $str[$sp] == '(') {
                             $arRef[] = $sp;
                         } else {
                             $arRef[] = $i - 1;
@@ -4922,14 +4971,16 @@ class Arabic
                 for ($j = $i + 1; $j < $n; $j++) {
                     # get stem key
                     $stem = $letters[$i] . $letters[$j];
-					
+
                     if (isset($this->allStemsIndex[$stem])) {
                         $stems[] = $this->allStemsIndex[$stem];
                     }
                 }
             }
-			
-			if (empty($stems)) { continue; }
+
+            if (empty($stems)) {
+                continue;
+            }
 
             $log_odds = [];
 
@@ -4963,7 +5014,7 @@ class Arabic
         }
 
         //$probability = exp(abs($score)) / (1 + exp(abs($score)));
-		$probability = 1 / (1 + exp(-abs($score)));
+        $probability = 1 / (1 + exp(-abs($score)));
 
         return ['isPositive' => $isPositive, 'probability' => $probability];
     }
@@ -5029,13 +5080,15 @@ class Arabic
                     # get stem key
                     $stem = $letters[$i] . $letters[$j];
 
-					if (isset($this->dialectsStemsIndex[$stem])) {
+                    if (isset($this->dialectsStemsIndex[$stem])) {
                         $stems[] = $this->dialectsStemsIndex[$stem];
                     }
                 }
             }
-			
-			if (empty($stems)) { continue; }
+
+            if (empty($stems)) {
+                continue;
+            }
 
             $egp_scores = 0;
             $lev_scores = 0;
@@ -5076,7 +5129,7 @@ class Arabic
         }
 
         //$probability = exp(abs($score)) / (1 + exp(abs($score)));
-		$probability = 1 / (1 + exp(-abs($score)));
+        $probability = 1 / (1 + exp(-abs($score)));
 
         return ['dialect' => $dialect, 'probability' => $probability];
     }
@@ -5252,9 +5305,9 @@ class Arabic
             $text = strtr($text, ['ّ' => '']);
         }
 
-		if ($this->normaliseLamAlef) {
-			$text = $this->expandLamAlefPresentationForms($text);
-		}
+        if ($this->normaliseLamAlef) {
+            $text = $this->expandLamAlefPresentationForms($text);
+        }
 
         if ($this->normaliseAlef) {
             $text = strtr($text, ['أ' => 'ا', 'إ' => 'ا', 'آ' => 'ا', 'ى' => 'ا']);
@@ -5441,8 +5494,8 @@ class Arabic
         if (!isset($this->arKeyX[$chr1]) || !isset($this->arKeyX[$chr2])) {
             return ($chr1 === $chr2) ? 1 : 0;
         }
-		
-		// key order in the row (left to right)
+
+        // key order in the row (left to right)
         $xi = (int)$this->arKeyX["$chr1"];
         $xj = (int)$this->arKeyX["$chr2"];
 
@@ -5598,58 +5651,58 @@ class Arabic
      * @return float Similarity score.
      * @author Khaled Al-Sham'aa <khaled@ar-php.org>
      */
-	private function arSimilarityScore($string1, $string2)
-	{
-		$this->arSimilarityInit();
+    private function arSimilarityScore($string1, $string2)
+    {
+        $this->arSimilarityInit();
 
-		$chars1 = preg_split('//u', $string1, -1, PREG_SPLIT_NO_EMPTY);
-		$chars2 = preg_split('//u', $string2, -1, PREG_SPLIT_NO_EMPTY);
+        $chars1 = preg_split('//u', $string1, -1, PREG_SPLIT_NO_EMPTY);
+        $chars2 = preg_split('//u', $string2, -1, PREG_SPLIT_NO_EMPTY);
 
-		// Preserve the existing handling of failed UTF-8 splitting.
-		if ($chars1 === false) {
-			$chars1 = [];
-		}
+        // Preserve the existing handling of failed UTF-8 splitting.
+        if ($chars1 === false) {
+            $chars1 = [];
+        }
 
-		if ($chars2 === false) {
-			$chars2 = [];
-		}
+        if ($chars2 === false) {
+            $chars2 = [];
+        }
 
-		$max1 = count($chars1);
-		$max2 = count($chars2);
+        $max1 = count($chars1);
+        $max2 = count($chars2);
 
-		// First row: align an empty first string with the second string.
-		$previous = [0];
+        // First row: align an empty first string with the second string.
+        $previous = [0];
 
-		for ($j = 1; $j <= $max2; $j++) {
-			$previous[$j] = $this->d($chars2[$j - 1]) + $previous[$j - 1];
-		}
+        for ($j = 1; $j <= $max2; $j++) {
+            $previous[$j] = $this->d($chars2[$j - 1]) + $previous[$j - 1];
+        }
 
-		for ($i = 1; $i <= $max1; $i++) {
-			$A = $chars1[$i - 1];
+        for ($i = 1; $i <= $max1; $i++) {
+            $A = $chars1[$i - 1];
 
-			// This penalty is constant throughout the current row.
-			$gapA = $this->d($A);
+            // This penalty is constant throughout the current row.
+            $gapA = $this->d($A);
 
-			// First column: align this prefix with an empty second string.
-			$current = [$gapA + $previous[0]];
+            // First column: align this prefix with an empty second string.
+            $current = [$gapA + $previous[0]];
 
-			for ($j = 1; $j <= $max2; $j++) {
-				$B = $chars2[$j - 1];
+            for ($j = 1; $j <= $max2; $j++) {
+                $B = $chars2[$j - 1];
 
-				$match  = $previous[$j - 1] + $this->s($A, $B);
-				$delete = $previous[$j] + $gapA;
-				$insert = $current[$j - 1] + $this->d($B);
+                $match  = $previous[$j - 1] + $this->s($A, $B);
+                $delete = $previous[$j] + $gapA;
+                $insert = $current[$j - 1] + $this->d($B);
 
-				$current[$j] = max($match, $delete, $insert);
-			}
+                $current[$j] = max($match, $delete, $insert);
+            }
 
-			// Only this completed row is needed for the next iteration.
-			$previous = $current;
-		}
+            // Only this completed row is needed for the next iteration.
+            $previous = $current;
+        }
 
-		return $previous[$max2];
-	}
-	
+        return $previous[$max2];
+    }
+
     /**
      * Calculate the similarity between two Arabic strings
      *
@@ -5664,16 +5717,16 @@ class Arabic
     public function similar_text($string1, $string2, &$percent = null)
     {
         $score  = $this->arSimilarityScore($string1, $string2);
-		
-		// Self-comparisons are needed only to calculate the percentage.
-		if (func_num_args() >= 3) {
-			$score1 = $this->arSimilarityScore($string1, $string1);
-			$score2 = $this->arSimilarityScore($string2, $string2);
 
-			$denominator = max($score1, $score2);
+        // Self-comparisons are needed only to calculate the percentage.
+        if (func_num_args() >= 3) {
+            $score1 = $this->arSimilarityScore($string1, $string1);
+            $score2 = $this->arSimilarityScore($string2, $string2);
 
-			$percent = ($denominator == 0) ? 0.0 : 100 * $score / $denominator;
-		}
+            $denominator = max($score1, $score2);
+
+            $percent = ($denominator == 0) ? 0.0 : 100 * $score / $denominator;
+        }
 
         return $score;
     }
