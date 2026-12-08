@@ -732,7 +732,7 @@ END;
 
         $this->assertEquals(
             $StrSQL,
-            "SELECT `field` FROM `table` WHERE (field LIKE 'أصيلون\') OR (field LIKE '%فلسطيني%' AND field REGEXP 'فلسطيني(ون)?') OR (field LIKE '%\%' AND field REGEXP '\') ORDER BY ((field LIKE 'أصيلون') + (CASE WHEN (field LIKE '%فلسطيني%' AND field REGEXP 'فلسطيني(ون)?') THEN 1 ELSE 0 END)) DESC"
+			"SELECT `field` FROM `table` WHERE (field LIKE 'أصيلون') OR (field LIKE '%فلسطيني%' AND field REGEXP 'فلسطيني(ون)?') ORDER BY ((CASE WHEN (field LIKE 'أصيلون') THEN 1 ELSE 0 END) + (CASE WHEN (field LIKE '%فلسطيني%' AND field REGEXP 'فلسطيني(ون)?') THEN 1 ELSE 0 END)) DESC"
         );
     }
 
