@@ -5,11 +5,11 @@ namespace ArPHP\I18N;
 /**
  * ----------------------------------------------------------------------
  *
- * Copyright (c) 2006-2025 Khaled Al-Sham'aa.
+ * Copyright (c) 2006-2026 Khaled Al-Sham'aa.
  *
  * http://www.ar-php.org
  *
- * PHP Version >= 5.6
+ * PHP Version >= 5.6.40
  *
  * ----------------------------------------------------------------------
  *
@@ -48,17 +48,17 @@ namespace ArPHP\I18N;
  *         soundex, Hijri calendar, spell numbers, keyboard language, and more...
  *
  * @author    Khaled Al-Shamaa <khaled@ar-php.org>
- * @copyright 2006-2025 Khaled Al-Shamaa
+ * @copyright 2006-2026 Khaled Al-Shamaa
  *
  * @license   LGPL <http://www.gnu.org/licenses/lgpl.txt>
- * @version   7.0.0 released in Mar 7, 2025
+ * @version   7.5.0 released in Dec 18, 2026
  * @link      http://www.ar-php.org
  */
 
 class Arabic
 {
     /** @var string */
-    public $version = '7.0.0';
+    public $version = '7.5.0';
 
     /** @var \Psr\SimpleCache\CacheInterface|null */
     private $psr16 = null;
@@ -447,6 +447,9 @@ class Arabic
     /** @var boolean */
     private $arPluralLoad = false;
 
+    /**
+     * Set the internal encoding to UTF-8 and initialize text standardization.
+     */
     public function __construct()
     {
         mb_internal_encoding('UTF-8');
@@ -473,6 +476,7 @@ class Arabic
 
     /**
      * Enable PSR-16 caching.
+     *
      * @param \Psr\SimpleCache\CacheInterface $cache
      * @param int|null $ttl Default TTL in seconds (null = forever, per backend)
      * @return $this
@@ -501,6 +505,14 @@ class Arabic
         );
     }
 
+    /**
+     * Resolve a bundled resource on disk or in a PHAR archive.
+     *
+     * @param string $name Resource filename.
+     * @return string Validated resource path.
+     * @throws \InvalidArgumentException If the filename is invalid.
+     * @throws \RuntimeException If the path is invalid or the resource is missing.
+     */
     private function ___resourcePath($name)
     {
         if (!is_string($name) || !preg_match('/\A[A-Za-z0-9_-]+\.(?:txt|json)\z/', $name)) {
@@ -527,6 +539,14 @@ class Arabic
         return $path;
     }
 
+    /**
+     * Read and cache a bundled resource.
+     *
+     * @param string $relativePath Resource filename.
+     * @return string Raw file contents.
+     * @throws \InvalidArgumentException If the filename is invalid.
+     * @throws \RuntimeException If the resource cannot be read.
+     */
     private function ___raw($relativePath)
     {
         $key = "raw:" . $relativePath;
@@ -568,6 +588,14 @@ class Arabic
         return $raw;
     }
 
+    /**
+     * Decode and cache a JSON resource.
+     *
+     * @param string $relativePath Resource filename.
+     * @return array Decoded resource data.
+     * @throws \InvalidArgumentException If the filename is invalid.
+     * @throws \RuntimeException If the resource cannot be read or contains invalid JSON.
+     */
     private function ___json($relativePath)
     {
         $key = "json:" . $relativePath;
@@ -608,6 +636,14 @@ class Arabic
         return $data;
     }
 
+    /**
+     * Split a cached text resource into lines.
+     *
+     * @param string $relativePath Resource filename.
+     * @return string[] Lines without line endings.
+     * @throws \InvalidArgumentException If the filename is invalid.
+     * @throws \RuntimeException If the resource cannot be read.
+     */
     private function ___lines($relativePath)
     {
         $key = "lines:" . $relativePath;
@@ -649,7 +685,11 @@ class Arabic
     }
     ///////////////////////////////////////////////////////////////////////////////////////////////
 
-    /** @return void */
+    /**
+     * Initialize Arabic plural forms.
+     *
+     * @return void
+     */
     private function arPluralInit()
     {
         if ($this->arPluralLoad === false) {
@@ -660,7 +700,11 @@ class Arabic
         }
     }
 
-    /** @return void */
+    /**
+     * Initialize date formatting data.
+     *
+     * @return void
+     */
     private function arDateInit()
     {
         if ($this->arDateLoad === false) {
@@ -672,7 +716,11 @@ class Arabic
         }
     }
 
-    /** @return void */
+    /**
+     * Initialize name data for gender detection.
+     *
+     * @return void
+     */
     private function arNamesInit()
     {
         if ($this->arNamesLoad === false) {
@@ -682,7 +730,11 @@ class Arabic
         }
     }
 
-    /** @return void */
+    /**
+     * Initialize the Arabic spell checker.
+     *
+     * @return void
+     */
     private function arSpellerInit()
     {
         if ($this->arSpellerLoad === false) {
@@ -726,7 +778,11 @@ class Arabic
         }, $ret['suggestion_array']);
     }
 
-    /** @return void */
+    /**
+     * Initialize text standardization rules.
+     *
+     * @return void
+     */
     private function arStandardInit()
     {
         $this->arStandardPatterns[] = '/\r\n/u';
@@ -816,7 +872,11 @@ class Arabic
         $this->arStandardReplacements[] = "\r";
     }
 
-    /** @return void */
+    /**
+     * Initialize Arabic date parsing rules.
+     *
+     * @return void
+     */
     private function arStrToTimeInit()
     {
         if ($this->arStrToTimeLoad === false) {
@@ -841,7 +901,11 @@ class Arabic
         }
     }
 
-    /** @return void */
+    /**
+     * Initialize transliteration tables.
+     *
+     * @return void
+     */
     private function arTransliterateInit()
     {
         if ($this->arTransliterateLoad === false) {
@@ -891,7 +955,11 @@ class Arabic
         }
     }
 
-    /** @return void */
+    /**
+     * Initialize number and currency data.
+     *
+     * @return void
+     */
     private function arNumbersInit()
     {
         if ($this->arNumbersLoad === false) {
@@ -975,7 +1043,11 @@ class Arabic
         }
     }
 
-    /** @return void */
+    /**
+     * Initialize keyboard layout mappings.
+     *
+     * @return void
+     */
     private function arKeySwapInit()
     {
         if ($this->arKeySwapLoad === false) {
@@ -1003,7 +1075,11 @@ class Arabic
         }
     }
 
-    /** @return void */
+    /**
+     * Initialize Arabic Soundex mappings.
+     *
+     * @return void
+     */
     private function arSoundexInit()
     {
         if ($this->arSoundexLoad === false) {
@@ -1030,7 +1106,11 @@ class Arabic
         }
     }
 
-    /** @return void */
+    /**
+     * Initialize glyph joining tables.
+     *
+     * @return void
+     */
     private function arGlyphsInit()
     {
         if ($this->arGlyphsLoad === false) {
@@ -1056,7 +1136,11 @@ class Arabic
         }
     }
 
-    /** @return void */
+    /**
+     * Initialize search query rules.
+     *
+     * @return void
+     */
     private function arQueryInit()
     {
         if ($this->arQueryLoad === false) {
@@ -1071,7 +1155,11 @@ class Arabic
         }
     }
 
-    /** @return void */
+    /**
+     * Initialize text summarization data.
+     *
+     * @return void
+     */
     private function arSummaryInit()
     {
         if ($this->arSummaryLoad === false) {
@@ -1093,7 +1181,11 @@ class Arabic
     }
 
 
-    /** @return void */
+    /**
+     * Initialize sentiment analysis data.
+     *
+     * @return void
+     */
     private function arSentimentInit()
     {
         if ($this->arSentimentLoad === false) {
@@ -1113,7 +1205,11 @@ class Arabic
     }
 
 
-    /** @return void */
+    /**
+     * Initialize dialect identification data.
+     *
+     * @return void
+     */
     private function arDialectInit()
     {
         if ($this->arDialectLoad === false) {
@@ -1134,7 +1230,11 @@ class Arabic
         }
     }
 
-    /** @return void */
+    /**
+     * Initialize string similarity data.
+     *
+     * @return void
+     */
     private function arSimilarityInit()
     {
         if ($this->arSimilarityLoad === false) {
@@ -1251,7 +1351,7 @@ class Arabic
      * @param string  $text The string to parse, according to the GNU Date Input Formats syntax (in Arabic).
      * @param integer $now  The timestamp used to calculate the returned value.
      *
-     * @return Integer Returns a timestamp on success, FALSE otherwise
+     * @return int|false Unix timestamp on success, false on failure.
      * @author Khaled Al-Sham'aa <khaled@ar-php.org>
      */
     public function strtotime($text, $now)
@@ -2029,9 +2129,9 @@ class Arabic
     }
 
     /**
-     * Spell integer number in Arabic idiom
+     * Spell a number in Arabic idiom
      *
-     * @param integer $number The number you want to spell in Arabic idiom
+     * @param int|float $number The number you want to spell in Arabic idiom
      *
      * @return string The Arabic idiom that spells inserted number
      * @author Khaled Al-Sham'aa <khaled@ar-php.org>
@@ -2091,8 +2191,8 @@ class Arabic
     /**
      * Spell number in Arabic idiom as money
      *
-     * @param integer $number The number you want to spell in Arabic idiom as money
-     * @param string  $iso    The three-letter Arabic country code defined in ISO 3166 standard
+     * @param int|float $number The number you want to spell in Arabic idiom as money
+     * @param string  $iso    Three-letter currency code as defined in ISO 4217 (e.g. SYP).
      * @param string  $lang   The two-letter language code in ISO 639-1 standard [ar|en]
      *
      * @return string The Arabic idiom that spells inserted number as money
@@ -2927,9 +3027,15 @@ class Arabic
         $this->arGlyphs[$char]["nextLink"] = $nextLink;
     }
 
-    // Single-code-point ligatures: isolated and final forms.
-    // Explicit UTF-8 bytes avoid visually ambiguous source characters.
-    // Ordinary Lam followed by the appropriate Alef variant.
+    /**
+     * Expand Lam-Alef ligatures into separate letters.
+     *
+     * Explicit UTF-8 bytes avoid visually ambiguous source characters.
+     * Ordinary Lam followed by the appropriate Alef variant.
+     *
+     * @param string $text UTF-8 input.
+     * @return string Text with the original Alef variants preserved.
+     */
     private function expandLamAlefPresentationForms($text)
     {
         return strtr($text, [
@@ -2944,6 +3050,12 @@ class Arabic
         ]);
     }
 
+    /**
+     * Combine supported Shadda and vowel pairs into legacy ligatures.
+     *
+     * @param string $visualText UTF-8 text in visual order.
+     * @return string Text with combined marks.
+     */
     private function combineLegacyShaddaMarks($visualText)
     {
         return strtr($visualText, [
@@ -3150,6 +3262,7 @@ class Arabic
      * @return string Arabic glyph joining in UTF-8 hexadecimals stream (take
      *                care of whole document including English sections as well
      *                as numbers and arcs etc...)
+     * @throws \InvalidArgumentException If $max_chars is less than one.
      * @author Khaled Al-Sham'aa <khaled@ar-php.org>
      */
     public function utf8Glyphs($text, $max_chars = 50, $hindo = true, $forcertl = false)
@@ -4116,6 +4229,7 @@ class Arabic
      * @param string $value Coordinate presented in degrees, minutes and seconds (e.g. 12°34'56"S formula)
      *
      * @return float Equivalent float number in degree unit scale (e.g. -12.5822 value)
+     * @throws \InvalidArgumentException If the coordinate is malformed or out of range.
      * @author Khaled Al-Sham'aa <khaled@ar-php.org>
      */
     public function dms2dd($value)
@@ -4510,11 +4624,11 @@ class Arabic
      * Calculate minimum rank for sentences which will be including in the summary
      *
      * @param array<string> $str Document sentences
-     * @param array<int>    $arr Sentences ranks
+     * @param array<int|float> $arr Sentence ranks
      * @param integer $int  Number of sentences you need to include in your summary
      * @param integer $max  Maximum number of characters accepted in your summary
      *
-     * @return integer Minimum accepted sentence rank (sentences with rank more
+     * @return int|float Minimum accepted sentence rank (sentences with rank more
      *                 than this will be listed in the document summary)
      * @author Khaled Al-Sham'aa <khaled@ar-php.org>
      */
@@ -4800,11 +4914,11 @@ class Arabic
      *
      * @param string  $singular Singular word (e.g., عنصر).
      * @param integer $count    The number (e.g. item count) to determine the proper plural form.
-     * @param string  $plural2  Plural form 2 (e.g., عنصران). If NULL [default] retrive from internal JSON dataset.
-     * @param string  $plural3  Plural form 3 (e.g., عناصر). If NULL [default] retrive from internal JSON dataset.
-     * @param string  $plural4  Plural form 4 (e.g., عنصرا). If NULL [default] retrive from internal JSON dataset.
+     * @param string|null $plural2  Plural form 2 (e.g., عنصران). If NULL [default] retrive from internal JSON dataset.
+     * @param string|null $plural3  Plural form 3 (e.g., عناصر). If NULL [default] retrive from internal JSON dataset.
+     * @param string|null $plural4  Plural form 4 (e.g., عنصرا). If NULL [default] retrive from internal JSON dataset.
      * @param bool    $nameOnly Get only the name without the number, e.g., if you want to style numbers separately.
-     * @param bool    $isFemale Is Female.
+     * @param bool|null $isFemale Is Female.
      *
      * @return string Proper plural form of the given singular form
      * @author Khaled Al-Sham'aa <khaled@ar-php.org>
@@ -5274,7 +5388,7 @@ class Arabic
      * Normalizes the input provided and returns the normalized string.
      *
      * @param string $text    The input string to normalize.
-     * @param string $numeral Symbols used to represent numerical digits [Arabic, Hindu, or Persian]
+     * @param string|null $numeral Symbols used to represent numerical digits [Arabic, Hindu, or Persian]
      *                        default is null (i.e., will not normalize digits in the given string).
      *
      * @return string The normalized string.
@@ -5708,10 +5822,9 @@ class Arabic
      *
      * @param string $string1  The first string.
      * @param string $string2  The second string.
-     * @param float|null &$percent [optional] By passing a reference as the third argument, this will be filled
-     *                              with the percentage of similarity between the two strings.
+     * @param float|null $percent Optional output parameter for the similarity percentage.
      *
-     * @return float The number of matching chars in both strings.
+     * @return float Weighted similarity score.
      * @author Khaled Al-Sham'aa <khaled@ar-php.org>
      */
     public function similar_text($string1, $string2, &$percent = null)
