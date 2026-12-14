@@ -8,8 +8,13 @@ Search.appendIndex(
         },                {
             "fqsen": "\\ArPHP\\I18N\\Arabic\u003A\u003A__construct\u0028\u0029",
             "name": "__construct",
-            "summary": "",
+            "summary": "Set\u0020the\u0020internal\u0020encoding\u0020to\u0020UTF\u002D8\u0020and\u0020initialize\u0020text\u0020standardization.",
             "url": "classes/ArPHP-I18N-Arabic.html#method___construct"
+        },                {
+            "fqsen": "\\ArPHP\\I18N\\Arabic\u003A\u003AwithPsr16Cache\u0028\u0029",
+            "name": "withPsr16Cache",
+            "summary": "Enable\u0020PSR\u002D16\u0020caching.",
+            "url": "classes/ArPHP-I18N-Arabic.html#method_withPsr16Cache"
         },                {
             "fqsen": "\\ArPHP\\I18N\\Arabic\u003A\u003AspellGetMisspelled\u0028\u0029",
             "name": "spellGetMisspelled",
@@ -60,6 +65,11 @@ Search.appendIndex(
             "name": "ar2en",
             "summary": "Transliterate\u0020Arabic\u0020string\u0020into\u0020English\u0020by\u0020render\u0020them\u0020in\u0020the\northography\u0020of\u0020the\u0020English\u0020language",
             "url": "classes/ArPHP-I18N-Arabic.html#method_ar2en"
+        },                {
+            "fqsen": "\\ArPHP\\I18N\\Arabic\u003A\u003AromanizeAlaLc\u0028\u0029",
+            "name": "romanizeAlaLc",
+            "summary": "Romanize\u0020UTF\u002D8\u0020Arabic\u0020using\u0020the\u00202012\u0020ALA\u002DLC\u0020Arabic\u0020table.",
+            "url": "classes/ArPHP-I18N-Arabic.html#method_romanizeAlaLc"
         },                {
             "fqsen": "\\ArPHP\\I18N\\Arabic\u003A\u003AsetDateMode\u0028\u0029",
             "name": "setDateMode",
@@ -113,7 +123,7 @@ Search.appendIndex(
         },                {
             "fqsen": "\\ArPHP\\I18N\\Arabic\u003A\u003Aint2str\u0028\u0029",
             "name": "int2str",
-            "summary": "Spell\u0020integer\u0020number\u0020in\u0020Arabic\u0020idiom",
+            "summary": "Spell\u0020a\u0020number\u0020in\u0020Arabic\u0020idiom",
             "url": "classes/ArPHP-I18N-Arabic.html#method_int2str"
         },                {
             "fqsen": "\\ArPHP\\I18N\\Arabic\u003A\u003Aint2strItem\u0028\u0029",

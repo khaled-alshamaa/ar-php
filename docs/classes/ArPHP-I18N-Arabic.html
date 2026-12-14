@@ -24,21 +24,12 @@
         <script defer src="js/searchIndex.js"></script>
     </head>
 <body id="top">
-    <section data-search-form class="phpdocumentor-search">
-    <label>
-        <span class="visually-hidden">Search for</span>
-        <svg class="phpdocumentor-search__icon" width="21" height="20" viewBox="0 0 21 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="7.5" cy="7.5" r="6.5" stroke="currentColor" stroke-width="2"/>
-            <line x1="12.4892" y1="12.2727" x2="19.1559" y2="18.9393" stroke="currentColor" stroke-width="3"/>
-        </svg>
-        <input type="search" class="phpdocumentor-field phpdocumentor-search__field" placeholder="Loading .." disabled />
-    </label>
-</section>
+
 
     <main class="phpdocumentor">
         <div class="phpdocumentor-section">
 
-            <div class="phpdocumentor-column -nine phpdocumentor-content">
+            <div class="phpdocumentor-column -twelve phpdocumentor-content">
                                 <section>
                                         <h1 class="phpdocumentor-title"><a href="" class="phpdocumentor-title__link">Ar-PHP</a></h1>
 
@@ -58,9 +49,9 @@
             <p class="phpdocumentor-summary">----------------------------------------------------------------------</p>
 
 
-    <section class="phpdocumentor-description"><p>Copyright (c) 2006-2025 Khaled Al-Sham'aa.</p>
+    <section class="phpdocumentor-description"><p>Copyright (c) 2006-2026 Khaled Al-Sham'aa.</p>
 <p>http://www.ar-php.org</p>
-<p>PHP Version &gt;= 5.6</p>
+<p>PHP Version &gt;= 5.6.40</p>
 <hr />
 <p>LICENSE</p>
 <p>This program is open source product; you can redistribute it and/or
@@ -117,7 +108,7 @@ soundex, Hijri calendar, spell numbers, keyboard language, and more...</p>
                 </dt>
                 <dd class="phpdocumentor-tag-list__definition">
                                                                                 
-                                                 <section class="phpdocumentor-description"><p>2006-2025 Khaled Al-Shamaa</p>
+                                                 <section class="phpdocumentor-description"><p>2006-2026 Khaled Al-Shamaa</p>
 </section>
 
                                     </dd>
@@ -134,9 +125,9 @@ soundex, Hijri calendar, spell numbers, keyboard language, and more...</p>
                     <span class="phpdocumentor-tag__name">version</span>
                 </dt>
                 <dd class="phpdocumentor-tag-list__definition">
-                                            <span class="phpdocumentor-tag-link">7.0.0</span>
+                                            <span class="phpdocumentor-tag-link">7.5.0</span>
                                                                                 
-                                                 <section class="phpdocumentor-description"><p>released in Mar 7, 2025</p>
+                                                 <section class="phpdocumentor-description"><p>released in Dec 18, 2026</p>
 </section>
 
                                     </dd>
@@ -192,6 +183,7 @@ soundex, Hijri calendar, spell numbers, keyboard language, and more...</p>
     <span>
                                 &nbsp;: mixed    </span>
 </dt>
+<dd>Set the internal encoding to UTF-8 and initialize text standardization.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -public">
     <a class="" href="classes/ArPHP-I18N-Arabic.html#method_addGlyphs">addGlyphs()</a>
@@ -480,7 +472,7 @@ location set in setSalatLocation.</dd>
     <span>
                                 &nbsp;: string    </span>
 </dt>
-<dd>Spell integer number in Arabic idiom</dd>
+<dd>Spell a number in Arabic idiom</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -public">
     <a class="" href="classes/ArPHP-I18N-Arabic.html#method_int2strItem">int2strItem()</a>
@@ -538,6 +530,13 @@ for given Hijri date (Islamic calendar)</dd>
                                 &nbsp;: array&lt;string|int, null|float&gt;    </span>
 </dt>
 <dd>Decode an Open Location Code string into its location coordinates in decimal degrees.</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -public">
+    <a class="" href="classes/ArPHP-I18N-Arabic.html#method_romanizeAlaLc">romanizeAlaLc()</a>
+    <span>
+                                &nbsp;: string    </span>
+</dt>
+<dd>Romanize UTF-8 Arabic using the 2012 ALA-LC Arabic table.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -public">
     <a class="" href="classes/ArPHP-I18N-Arabic.html#method_setDateMode">setDateMode()</a>
@@ -700,7 +699,7 @@ after punctuations, brackets and units etc .</dd>
             <dt class="phpdocumentor-table-of-contents__entry -method -public">
     <a class="" href="classes/ArPHP-I18N-Arabic.html#method_strtotime">strtotime()</a>
     <span>
-                                &nbsp;: int    </span>
+                                &nbsp;: int|false    </span>
 </dt>
 <dd>Arabic arStrToTime Function</dd>
 
@@ -752,6 +751,13 @@ sections as well as numbers and arcs etc...)</dd>
 </dt>
 <dd>Determine if an Open Location Code is valid.</dd>
 
+            <dt class="phpdocumentor-table-of-contents__entry -method -public">
+    <a class="" href="classes/ArPHP-I18N-Arabic.html#method_withPsr16Cache">withPsr16Cache()</a>
+    <span>
+                                &nbsp;: $this    </span>
+</dt>
+<dd>Enable PSR-16 caching.</dd>
+
     </dl>
 
 
@@ -779,12 +785,26 @@ sections as well as numbers and arcs etc...)</dd>
         <span class="phpdocumentor-element__modifiers">
                                 </span>
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">61</span>
+
+    </aside>
+
+    
     
     <code class="phpdocumentor-code phpdocumentor-signature ">
     <span class="phpdocumentor-signature__visibility">public</span>
         <span class="phpdocumentor-signature__type">string</span>
     <span class="phpdocumentor-signature__name">$version</span>
-     = <span class="phpdocumentor-signature__default-value">&#039;7.0.0&#039;</span></code>
+     = <span class="phpdocumentor-signature__default-value">&#039;7.5.0&#039;</span></code>
+
+    
+    
+    
+
+    
 
 </article>
             </section>
@@ -806,8 +826,15 @@ sections as well as numbers and arcs etc...)</dd>
         <a href="classes/ArPHP-I18N-Arabic.html#method___construct" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">453</span>
 
-    
+    </aside>
+
+        <p class="phpdocumentor-summary">Set the internal encoding to UTF-8 and initialize text standardization.</p>
+
     <code class="phpdocumentor-code phpdocumentor-signature ">
     <span class="phpdocumentor-signature__visibility">public</span>
                     <span class="phpdocumentor-signature__name">__construct</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">mixed</span></code>
@@ -834,6 +861,12 @@ sections as well as numbers and arcs etc...)</dd>
         <a href="classes/ArPHP-I18N-Arabic.html#method_addGlyphs" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">3017</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Add extra glyphs</p>
 
@@ -921,6 +954,12 @@ ISOLATED FORM, FINAL FORM, INITIAL FORM, MEDIAL FORM
         <a href="classes/ArPHP-I18N-Arabic.html#method_ar2en" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">1586</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Transliterate Arabic string into English by render them in the
 orthography of the English language</p>
@@ -950,7 +989,7 @@ orthography of the English language</p>
                  = <span class="phpdocumentor-signature__argument__default-value">&#039;UNGEGN&#039;</span>            </dt>
             <dd class="phpdocumentor-argument-list__definition">
                     <section class="phpdocumentor-description"><p>Transliteration standard, default is UNGEGN and possible values are
-[UNGEGN, UNGEGN+, RJGC, SES, ISO233]</p>
+[UNGEGN, UNGEGN+, RJGC, SES, ISO233, ALA-LC]</p>
 </section>
 
             </dd>
@@ -997,6 +1036,12 @@ orthography of the English language</p>
         <a href="classes/ArPHP-I18N-Arabic.html#method_arDialect" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">5146</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Arabic Dialects Detector</p>
 
@@ -1063,6 +1108,12 @@ and float probability (range from 0 to 1)</p>
         <a href="classes/ArPHP-I18N-Arabic.html#method_arIdentify" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">4698</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Identify Arabic text in a given UTF-8 multi language string</p>
 
@@ -1138,12 +1189,18 @@ sequence in the given UTF-8 multi language string</p>
         <a href="classes/ArPHP-I18N-Arabic.html#method_arNormalizeText" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">5397</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Normalizes the input provided and returns the normalized string.</p>
 
     <code class="phpdocumentor-code phpdocumentor-signature ">
     <span class="phpdocumentor-signature__visibility">public</span>
-                    <span class="phpdocumentor-signature__name">arNormalizeText</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__return-type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$text</span></span><span class="phpdocumentor-signature__argument"><span>[</span><span>, </span><span class="phpdocumentor-signature__argument__return-type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$numeral</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">null</span><span> ]</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">string</span></code>
+                    <span class="phpdocumentor-signature__name">arNormalizeText</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__return-type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$text</span></span><span class="phpdocumentor-signature__argument"><span>[</span><span>, </span><span class="phpdocumentor-signature__argument__return-type">string|null&nbsp;</span><span class="phpdocumentor-signature__argument__name">$numeral</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">null</span><span> ]</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">string</span></code>
 
     <div class="phpdocumentor-label-line">
         </div>
@@ -1162,7 +1219,7 @@ sequence in the given UTF-8 multi language string</p>
             </dd>
                     <dt class="phpdocumentor-argument-list__entry">
                 <span class="phpdocumentor-signature__argument__name">$numeral</span>
-                : <span class="phpdocumentor-signature__argument__return-type">string</span>
+                : <span class="phpdocumentor-signature__argument__return-type">string|null</span>
                  = <span class="phpdocumentor-signature__argument__default-value">null</span>            </dt>
             <dd class="phpdocumentor-argument-list__definition">
                     <section class="phpdocumentor-description"><p>Symbols used to represent numerical digits [Arabic, Hindu, or Persian]
@@ -1213,6 +1270,12 @@ default is null (i.e., will not normalize digits in the given string).</p>
         <a href="classes/ArPHP-I18N-Arabic.html#method_arPlural" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">4926</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Get proper Arabic plural form
 There are 4 plural forms in Arabic language:
@@ -1223,7 +1286,7 @@ There are 4 plural forms in Arabic language:
 
     <code class="phpdocumentor-code phpdocumentor-signature ">
     <span class="phpdocumentor-signature__visibility">public</span>
-                    <span class="phpdocumentor-signature__name">arPlural</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__return-type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$singular</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__return-type">int&nbsp;</span><span class="phpdocumentor-signature__argument__name">$count</span></span><span class="phpdocumentor-signature__argument"><span>[</span><span>, </span><span class="phpdocumentor-signature__argument__return-type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$plural2</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">null</span><span> ]</span></span><span class="phpdocumentor-signature__argument"><span>[</span><span>, </span><span class="phpdocumentor-signature__argument__return-type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$plural3</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">null</span><span> ]</span></span><span class="phpdocumentor-signature__argument"><span>[</span><span>, </span><span class="phpdocumentor-signature__argument__return-type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$plural4</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">null</span><span> ]</span></span><span class="phpdocumentor-signature__argument"><span>[</span><span>, </span><span class="phpdocumentor-signature__argument__return-type">bool&nbsp;</span><span class="phpdocumentor-signature__argument__name">$nameOnly</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">false</span><span> ]</span></span><span class="phpdocumentor-signature__argument"><span>[</span><span>, </span><span class="phpdocumentor-signature__argument__return-type">bool&nbsp;</span><span class="phpdocumentor-signature__argument__name">$isFemale</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">null</span><span> ]</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">string</span></code>
+                    <span class="phpdocumentor-signature__name">arPlural</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__return-type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$singular</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__return-type">int&nbsp;</span><span class="phpdocumentor-signature__argument__name">$count</span></span><span class="phpdocumentor-signature__argument"><span>[</span><span>, </span><span class="phpdocumentor-signature__argument__return-type">string|null&nbsp;</span><span class="phpdocumentor-signature__argument__name">$plural2</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">null</span><span> ]</span></span><span class="phpdocumentor-signature__argument"><span>[</span><span>, </span><span class="phpdocumentor-signature__argument__return-type">string|null&nbsp;</span><span class="phpdocumentor-signature__argument__name">$plural3</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">null</span><span> ]</span></span><span class="phpdocumentor-signature__argument"><span>[</span><span>, </span><span class="phpdocumentor-signature__argument__return-type">string|null&nbsp;</span><span class="phpdocumentor-signature__argument__name">$plural4</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">null</span><span> ]</span></span><span class="phpdocumentor-signature__argument"><span>[</span><span>, </span><span class="phpdocumentor-signature__argument__return-type">bool&nbsp;</span><span class="phpdocumentor-signature__argument__name">$nameOnly</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">false</span><span> ]</span></span><span class="phpdocumentor-signature__argument"><span>[</span><span>, </span><span class="phpdocumentor-signature__argument__return-type">bool|null&nbsp;</span><span class="phpdocumentor-signature__argument__name">$isFemale</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">null</span><span> ]</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">string</span></code>
 
     <div class="phpdocumentor-label-line">
         </div>
@@ -1251,7 +1314,7 @@ There are 4 plural forms in Arabic language:
             </dd>
                     <dt class="phpdocumentor-argument-list__entry">
                 <span class="phpdocumentor-signature__argument__name">$plural2</span>
-                : <span class="phpdocumentor-signature__argument__return-type">string</span>
+                : <span class="phpdocumentor-signature__argument__return-type">string|null</span>
                  = <span class="phpdocumentor-signature__argument__default-value">null</span>            </dt>
             <dd class="phpdocumentor-argument-list__definition">
                     <section class="phpdocumentor-description"><p>Plural form 2 (e.g., عنصران). If NULL [default] retrive from internal JSON dataset.</p>
@@ -1260,7 +1323,7 @@ There are 4 plural forms in Arabic language:
             </dd>
                     <dt class="phpdocumentor-argument-list__entry">
                 <span class="phpdocumentor-signature__argument__name">$plural3</span>
-                : <span class="phpdocumentor-signature__argument__return-type">string</span>
+                : <span class="phpdocumentor-signature__argument__return-type">string|null</span>
                  = <span class="phpdocumentor-signature__argument__default-value">null</span>            </dt>
             <dd class="phpdocumentor-argument-list__definition">
                     <section class="phpdocumentor-description"><p>Plural form 3 (e.g., عناصر). If NULL [default] retrive from internal JSON dataset.</p>
@@ -1269,7 +1332,7 @@ There are 4 plural forms in Arabic language:
             </dd>
                     <dt class="phpdocumentor-argument-list__entry">
                 <span class="phpdocumentor-signature__argument__name">$plural4</span>
-                : <span class="phpdocumentor-signature__argument__return-type">string</span>
+                : <span class="phpdocumentor-signature__argument__return-type">string|null</span>
                  = <span class="phpdocumentor-signature__argument__default-value">null</span>            </dt>
             <dd class="phpdocumentor-argument-list__definition">
                     <section class="phpdocumentor-description"><p>Plural form 4 (e.g., عنصرا). If NULL [default] retrive from internal JSON dataset.</p>
@@ -1287,7 +1350,7 @@ There are 4 plural forms in Arabic language:
             </dd>
                     <dt class="phpdocumentor-argument-list__entry">
                 <span class="phpdocumentor-signature__argument__name">$isFemale</span>
-                : <span class="phpdocumentor-signature__argument__return-type">bool</span>
+                : <span class="phpdocumentor-signature__argument__return-type">bool|null</span>
                  = <span class="phpdocumentor-signature__argument__default-value">null</span>            </dt>
             <dd class="phpdocumentor-argument-list__definition">
                     <section class="phpdocumentor-description"><p>Is Female.</p>
@@ -1337,6 +1400,12 @@ There are 4 plural forms in Arabic language:
         <a href="classes/ArPHP-I18N-Arabic.html#method_arQueryAllForms" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">3885</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Get most possible Arabic lexical forms of user search keywords</p>
 
@@ -1402,6 +1471,12 @@ There are 4 plural forms in Arabic language:
         <a href="classes/ArPHP-I18N-Arabic.html#method_arQueryOrderBy" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">3714</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Get more relevant order by section related to the user search keywords</p>
 
@@ -1476,6 +1551,12 @@ There are 4 plural forms in Arabic language:
         <a href="classes/ArPHP-I18N-Arabic.html#method_arQueryWhereCondition" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">3606</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Build WHERE section of the SQL statement using defind lex&#039;s rules, search
 mode [AND | OR], and handle also phrases (inclosed by &quot;&quot;) using normal
@@ -1543,6 +1624,12 @@ LIKE condition to match it as it is.</p>
         <a href="classes/ArPHP-I18N-Arabic.html#method_arSentiment" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">5035</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Arabic Sentiment Analysis</p>
 
@@ -1609,6 +1696,12 @@ and float probability (range from 0 to 1)</p>
         <a href="classes/ArPHP-I18N-Arabic.html#method_arSummary" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">4327</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Core summarize function that implement required steps in the algorithm</p>
 
@@ -1654,7 +1747,7 @@ and float probability (range from 0 to 1)</p>
                 : <span class="phpdocumentor-signature__argument__return-type">int</span>
                             </dt>
             <dd class="phpdocumentor-argument-list__definition">
-                    <section class="phpdocumentor-description"><p>Mode of sentences count [1|2] for &quot;number&quot; and &quot;rate&quot; modes respectively</p>
+                    <section class="phpdocumentor-description"><p>Mode of sentences count [1|2] for &quot;percentage&quot; and &quot;number&quot; modes respectively</p>
 </section>
 
             </dd>
@@ -1710,6 +1803,12 @@ and float probability (range from 0 to 1)</p>
         <a href="classes/ArPHP-I18N-Arabic.html#method_arSummaryKeywords" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">4402</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Extract keywords from a given Arabic string (document content)</p>
 
@@ -1784,6 +1883,12 @@ and float probability (range from 0 to 1)</p>
         <a href="classes/ArPHP-I18N-Arabic.html#method_arSummaryLoadExtra" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">4305</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Load enhanced Arabic stop words list</p>
 
@@ -1829,6 +1934,12 @@ and float probability (range from 0 to 1)</p>
         <a href="classes/ArPHP-I18N-Arabic.html#method_date" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">1757</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Format a local time/date in Arabic string</p>
 
@@ -1913,6 +2024,12 @@ or the current local time if no timestamp is given.</p>
         <a href="classes/ArPHP-I18N-Arabic.html#method_dateCorrection" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">2016</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Calculate Hijri calendar correction using Um-Al-Qura calendar information</p>
 
@@ -1978,6 +2095,12 @@ or the current local time if no timestamp is given.</p>
         <a href="classes/ArPHP-I18N-Arabic.html#method_dd2dms" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">4264</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Convert coordinates presented in float number in degree unit scale
 (e.g. -12.5822 value) into degrees, minutes and seconds (e.g. -12°34&#039;56&quot; formula)</p>
@@ -2044,6 +2167,12 @@ or the current local time if no timestamp is given.</p>
         <a href="classes/ArPHP-I18N-Arabic.html#method_dd2olc" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">4812</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Encode a location coordinates (latitude and longitude in WGS84) into Open Location Code
 Ref: https://github.com/google/open-location-code/blob/master/docs/specification.md</p>
@@ -2129,6 +2258,12 @@ Ref: https://github.com/google/open-location-code/blob/master/docs/specification
         <a href="classes/ArPHP-I18N-Arabic.html#method_diffForHumans" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">5465</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Get the difference in a human readable format.</p>
 
@@ -2223,6 +2358,12 @@ if integer value, it will be used as reference timestamp.
         <a href="classes/ArPHP-I18N-Arabic.html#method_dms2dd" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">4235</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Convert coordinates presented in degrees, minutes and seconds
 (e.g. 12°34&#039;56&quot;S formula) into usual float number in degree unit scale
@@ -2257,6 +2398,16 @@ if integer value, it will be used as reference timestamp.
     </h5>
     <dl class="phpdocumentor-tag-list">
                                     <dt class="phpdocumentor-tag-list__entry">
+                    <span class="phpdocumentor-tag__name">throws</span>
+                </dt>
+                <dd class="phpdocumentor-tag-list__definition">
+                                                                <span class="phpdocumentor-tag-link"><abbr title="\InvalidArgumentException">InvalidArgumentException</abbr></span>
+                                                            
+                                                 <section class="phpdocumentor-description"><p>If the coordinate is malformed or out of range.</p>
+</section>
+
+                                    </dd>
+                                                <dt class="phpdocumentor-tag-list__entry">
                     <span class="phpdocumentor-tag__name">author</span>
                 </dt>
                 <dd class="phpdocumentor-tag-list__definition">
@@ -2290,6 +2441,12 @@ if integer value, it will be used as reference timestamp.
         <a href="classes/ArPHP-I18N-Arabic.html#method_en2ar" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">1532</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Transliterate English string into Arabic by render them in the
 orthography of the Arabic language</p>
@@ -2365,6 +2522,12 @@ orthography of the Arabic language</p>
         <a href="classes/ArPHP-I18N-Arabic.html#method_fixKeyboardLang" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">2735</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">This method will automatically detect the language of content supplied
 in the input string. It will return the suggestion of correct inserted text.</p>
@@ -2434,6 +2597,12 @@ of text entered.</p>
         <a href="classes/ArPHP-I18N-Arabic.html#method_getDateMode" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">1741</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Getting $mode value that refer to output mode format
               1) Hijri format (Islamic calendar)
@@ -2495,6 +2664,12 @@ of text entered.</p>
         <a href="classes/ArPHP-I18N-Arabic.html#method_getNorm" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">5350</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Get given normalization form status.</p>
 
@@ -2562,6 +2737,12 @@ of text entered.</p>
         <a href="classes/ArPHP-I18N-Arabic.html#method_getNumberFeminine" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">2104</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Get the feminine flag of counted object</p>
 
@@ -2615,6 +2796,12 @@ of text entered.</p>
         <a href="classes/ArPHP-I18N-Arabic.html#method_getNumberFormat" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">2115</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Get the grammer position flag of counted object</p>
 
@@ -2668,6 +2855,12 @@ of text entered.</p>
         <a href="classes/ArPHP-I18N-Arabic.html#method_getNumberOrder" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">2126</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Get the ordering flag value</p>
 
@@ -2721,6 +2914,12 @@ of text entered.</p>
         <a href="classes/ArPHP-I18N-Arabic.html#method_getPrayTime" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">4032</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Calculate Salat times for the date set in setSalatDate methode, and
 location set in setSalatLocation.</p>
@@ -2795,6 +2994,12 @@ $Isha, $Sunset, $Midnight, $Imsak, array $timestamps]</p>
         <a href="classes/ArPHP-I18N-Arabic.html#method_getQibla" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">4208</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Determine Qibla direction using basic spherical trigonometric formula</p>
 
@@ -2864,6 +3069,12 @@ $Isha, $Sunset, $Midnight, $Imsak, array $timestamps]</p>
         <a href="classes/ArPHP-I18N-Arabic.html#method_getQueryArrFields" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">3562</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Getting values of $_fields Array in array format</p>
 
@@ -2917,6 +3128,12 @@ $Isha, $Sunset, $Midnight, $Imsak, array $timestamps]</p>
         <a href="classes/ArPHP-I18N-Arabic.html#method_getQueryMode" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">3550</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Getting $mode propority value that refer to search mode [0 for OR logic | 1 for AND logic]</p>
 
@@ -2970,6 +3187,12 @@ $Isha, $Sunset, $Midnight, $Imsak, array $timestamps]</p>
         <a href="classes/ArPHP-I18N-Arabic.html#method_getQueryStrFields" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">3575</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Getting values of $_fields array in String format (comma delimated)</p>
 
@@ -3023,6 +3246,12 @@ $Isha, $Sunset, $Midnight, $Imsak, array $timestamps]</p>
         <a href="classes/ArPHP-I18N-Arabic.html#method_getSimilarityWeight" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">5881</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Get Similarity Weight</p>
 
@@ -3088,6 +3317,12 @@ $Isha, $Sunset, $Midnight, $Imsak, array $timestamps]</p>
         <a href="classes/ArPHP-I18N-Arabic.html#method_getSoundexCode" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">2897</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Get the soundex key calculation method used now</p>
 
@@ -3141,6 +3376,12 @@ $Isha, $Sunset, $Midnight, $Imsak, array $timestamps]</p>
         <a href="classes/ArPHP-I18N-Arabic.html#method_getSoundexLang" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">2886</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Get the soundex key language used now</p>
 
@@ -3194,6 +3435,12 @@ $Isha, $Sunset, $Midnight, $Imsak, array $timestamps]</p>
         <a href="classes/ArPHP-I18N-Arabic.html#method_getSoundexLen" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">2875</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Get the soundex key length used now</p>
 
@@ -3247,6 +3494,12 @@ $Isha, $Sunset, $Midnight, $Imsak, array $timestamps]</p>
         <a href="classes/ArPHP-I18N-Arabic.html#method_hijriMonthDays" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">1487</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Calculate how many days in a given Hijri month</p>
 
@@ -3331,6 +3584,12 @@ in this calculation (default value is true)</p>
         <a href="classes/ArPHP-I18N-Arabic.html#method_int2indic" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">2504</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Represent integer number in Arabic-Indic digits using HTML entities</p>
 
@@ -3396,12 +3655,18 @@ in this calculation (default value is true)</p>
         <a href="classes/ArPHP-I18N-Arabic.html#method_int2str" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">2139</span>
 
-        <p class="phpdocumentor-summary">Spell integer number in Arabic idiom</p>
+    </aside>
+
+        <p class="phpdocumentor-summary">Spell a number in Arabic idiom</p>
 
     <code class="phpdocumentor-code phpdocumentor-signature ">
     <span class="phpdocumentor-signature__visibility">public</span>
-                    <span class="phpdocumentor-signature__name">int2str</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__return-type">int&nbsp;</span><span class="phpdocumentor-signature__argument__name">$number</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">string</span></code>
+                    <span class="phpdocumentor-signature__name">int2str</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__return-type">int|float&nbsp;</span><span class="phpdocumentor-signature__argument__name">$number</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">string</span></code>
 
     <div class="phpdocumentor-label-line">
         </div>
@@ -3411,7 +3676,7 @@ in this calculation (default value is true)</p>
     <dl class="phpdocumentor-argument-list">
                     <dt class="phpdocumentor-argument-list__entry">
                 <span class="phpdocumentor-signature__argument__name">$number</span>
-                : <span class="phpdocumentor-signature__argument__return-type">int</span>
+                : <span class="phpdocumentor-signature__argument__return-type">int|float</span>
                             </dt>
             <dd class="phpdocumentor-argument-list__definition">
                     <section class="phpdocumentor-description"><p>The number you want to spell in Arabic idiom</p>
@@ -3461,6 +3726,12 @@ in this calculation (default value is true)</p>
         <a href="classes/ArPHP-I18N-Arabic.html#method_int2strItem" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">2177</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Spell integer number in Arabic idiom followed by plural form of the counted item</p>
 
@@ -3535,6 +3806,12 @@ in this calculation (default value is true)</p>
         <a href="classes/ArPHP-I18N-Arabic.html#method_isArabic" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">4788</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Find out if given string is Arabic text or not</p>
 
@@ -3600,6 +3877,12 @@ in this calculation (default value is true)</p>
         <a href="classes/ArPHP-I18N-Arabic.html#method_isFemale" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">1308</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Arabic Gender Guesser</p>
 
@@ -3673,6 +3956,12 @@ feminine. Whether an inanimate noun is masculine or feminine is mostly arbitrary
         <a href="classes/ArPHP-I18N-Arabic.html#method_mktime" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">1417</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">This will return current Unix timestamp
 for given Hijri date (Islamic calendar)</p>
@@ -3794,6 +4083,12 @@ seconds since the Unix Epoch (January 1 1970 00:00:00 GMT)</p>
         <a href="classes/ArPHP-I18N-Arabic.html#method_mktimeCorrection" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">1455</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Calculate Hijri calendar correction using Um-Al-Qura calendar information</p>
 
@@ -3868,12 +4163,18 @@ seconds since the Unix Epoch (January 1 1970 00:00:00 GMT)</p>
         <a href="classes/ArPHP-I18N-Arabic.html#method_money2str" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">2201</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Spell number in Arabic idiom as money</p>
 
     <code class="phpdocumentor-code phpdocumentor-signature ">
     <span class="phpdocumentor-signature__visibility">public</span>
-                    <span class="phpdocumentor-signature__name">money2str</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__return-type">int&nbsp;</span><span class="phpdocumentor-signature__argument__name">$number</span></span><span class="phpdocumentor-signature__argument"><span>[</span><span>, </span><span class="phpdocumentor-signature__argument__return-type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$iso</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">&#039;SYP&#039;</span><span> ]</span></span><span class="phpdocumentor-signature__argument"><span>[</span><span>, </span><span class="phpdocumentor-signature__argument__return-type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$lang</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">&#039;ar&#039;</span><span> ]</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">string</span></code>
+                    <span class="phpdocumentor-signature__name">money2str</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__return-type">int|float&nbsp;</span><span class="phpdocumentor-signature__argument__name">$number</span></span><span class="phpdocumentor-signature__argument"><span>[</span><span>, </span><span class="phpdocumentor-signature__argument__return-type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$iso</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">&#039;SYP&#039;</span><span> ]</span></span><span class="phpdocumentor-signature__argument"><span>[</span><span>, </span><span class="phpdocumentor-signature__argument__return-type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$lang</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">&#039;ar&#039;</span><span> ]</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">string</span></code>
 
     <div class="phpdocumentor-label-line">
         </div>
@@ -3883,7 +4184,7 @@ seconds since the Unix Epoch (January 1 1970 00:00:00 GMT)</p>
     <dl class="phpdocumentor-argument-list">
                     <dt class="phpdocumentor-argument-list__entry">
                 <span class="phpdocumentor-signature__argument__name">$number</span>
-                : <span class="phpdocumentor-signature__argument__return-type">int</span>
+                : <span class="phpdocumentor-signature__argument__return-type">int|float</span>
                             </dt>
             <dd class="phpdocumentor-argument-list__definition">
                     <section class="phpdocumentor-description"><p>The number you want to spell in Arabic idiom as money</p>
@@ -3895,7 +4196,7 @@ seconds since the Unix Epoch (January 1 1970 00:00:00 GMT)</p>
                 : <span class="phpdocumentor-signature__argument__return-type">string</span>
                  = <span class="phpdocumentor-signature__argument__default-value">&#039;SYP&#039;</span>            </dt>
             <dd class="phpdocumentor-argument-list__definition">
-                    <section class="phpdocumentor-description"><p>The three-letter Arabic country code defined in ISO 3166 standard</p>
+                    <section class="phpdocumentor-description"><p>Three-letter currency code as defined in ISO 4217 (e.g. SYP).</p>
 </section>
 
             </dd>
@@ -3951,6 +4252,12 @@ seconds since the Unix Epoch (January 1 1970 00:00:00 GMT)</p>
         <a href="classes/ArPHP-I18N-Arabic.html#method_noDots" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">5260</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Strip Dots and Hamzat</p>
 
@@ -4016,6 +4323,12 @@ seconds since the Unix Epoch (January 1 1970 00:00:00 GMT)</p>
         <a href="classes/ArPHP-I18N-Arabic.html#method_olc2dd" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">4853</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Decode an Open Location Code string into its location coordinates in decimal degrees.</p>
 
@@ -4088,11 +4401,81 @@ seconds since the Unix Epoch (January 1 1970 00:00:00 GMT)</p>
             -public
                                                         "
 >
+    <h4 class="phpdocumentor-element__name" id="method_romanizeAlaLc">
+        romanizeAlaLc()
+        <a href="classes/ArPHP-I18N-Arabic.html#method_romanizeAlaLc" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">1689</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Romanize UTF-8 Arabic using the 2012 ALA-LC Arabic table.</p>
+
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">public</span>
+                    <span class="phpdocumentor-signature__name">romanizeAlaLc</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__return-type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$text</span></span><span class="phpdocumentor-signature__argument"><span>[</span><span>, </span><span class="phpdocumentor-signature__argument__return-type">array&lt;string|int, mixed&gt;&nbsp;</span><span class="phpdocumentor-signature__argument__name">$words</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">[]</span><span> ]</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">string</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+        <section class="phpdocumentor-description"><p>Supply short vowels in the input when the reading matters.</p>
+</section>
+
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-signature__argument__name">$text</span>
+                : <span class="phpdocumentor-signature__argument__return-type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Arabic or mixed-script text</p>
+</section>
+
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-signature__argument__name">$words</span>
+                : <span class="phpdocumentor-signature__argument__return-type">array&lt;string|int, mixed&gt;</span>
+                 = <span class="phpdocumentor-signature__argument__default-value">[]</span>            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Zero-based Arabic word indexes. A value is an exact Latin
+reading or word options (vocalized, construct, capitalize, personalName,
+keepEnding, prefixes, cheh).</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+
+    
+
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">string</span>
+            </section>
+
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -public
+                                                        "
+>
     <h4 class="phpdocumentor-element__name" id="method_setDateMode">
         setDateMode()
         <a href="classes/ArPHP-I18N-Arabic.html#method_setDateMode" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">1716</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Setting value for $_arDateMode scalar</p>
 
@@ -4168,6 +4551,12 @@ seconds since the Unix Epoch (January 1 1970 00:00:00 GMT)</p>
         <a href="classes/ArPHP-I18N-Arabic.html#method_setNorm" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">5288</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Set given normalization form status.</p>
 
@@ -4244,6 +4633,12 @@ seconds since the Unix Epoch (January 1 1970 00:00:00 GMT)</p>
         <a href="classes/ArPHP-I18N-Arabic.html#method_setNumberFeminine" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">2055</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Set feminine flag of the counted object</p>
 
@@ -4309,6 +4704,12 @@ seconds since the Unix Epoch (January 1 1970 00:00:00 GMT)</p>
         <a href="classes/ArPHP-I18N-Arabic.html#method_setNumberFormat" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">2072</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Set the grammar position flag of the counted object</p>
 
@@ -4374,6 +4775,12 @@ seconds since the Unix Epoch (January 1 1970 00:00:00 GMT)</p>
         <a href="classes/ArPHP-I18N-Arabic.html#method_setNumberOrder" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">2089</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Set the ordering flag, is it normal number or ordering number</p>
 
@@ -4439,6 +4846,12 @@ seconds since the Unix Epoch (January 1 1970 00:00:00 GMT)</p>
         <a href="classes/ArPHP-I18N-Arabic.html#method_setQueryArrFields" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">3497</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Setting value for $_fields array</p>
 
@@ -4505,6 +4918,12 @@ them (in array format where items are those fields names)</p>
         <a href="classes/ArPHP-I18N-Arabic.html#method_setQueryMode" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">3534</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Setting $mode propority value that refer to search mode [0 for OR logic | 1 for AND logic]</p>
 
@@ -4570,6 +4989,12 @@ them (in array format where items are those fields names)</p>
         <a href="classes/ArPHP-I18N-Arabic.html#method_setQueryStrFields" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">3516</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Setting value for $_fields array</p>
 
@@ -4636,6 +5061,12 @@ them (in string format using comma as delimated)</p>
         <a href="classes/ArPHP-I18N-Arabic.html#method_setSalatConf" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">3986</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Setting rest of Salat calculation configuration</p>
 
@@ -4751,6 +5182,12 @@ Fajr Angle = $fajrArc, Isha Angle = $ishaArc</p>
         <a href="classes/ArPHP-I18N-Arabic.html#method_setSalatDate" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">3912</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Setting date of day for Salat calculation</p>
 
@@ -4834,12 +5271,18 @@ Fajr Angle = $fajrArc, Isha Angle = $ishaArc</p>
         <a href="classes/ArPHP-I18N-Arabic.html#method_setSalatLocation" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">3940</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Setting location information for Salat calculation</p>
 
     <code class="phpdocumentor-code phpdocumentor-signature ">
     <span class="phpdocumentor-signature__visibility">public</span>
-                    <span class="phpdocumentor-signature__name">setSalatLocation</span><span>(</span><span class="phpdocumentor-signature__argument"><span>[</span><span class="phpdocumentor-signature__argument__return-type">float&nbsp;</span><span class="phpdocumentor-signature__argument__name">$l1</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">36.20278</span><span> ]</span></span><span class="phpdocumentor-signature__argument"><span>[</span><span>, </span><span class="phpdocumentor-signature__argument__return-type">float&nbsp;</span><span class="phpdocumentor-signature__argument__name">$l2</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">37.15861</span><span> ]</span></span><span class="phpdocumentor-signature__argument"><span>[</span><span>, </span><span class="phpdocumentor-signature__argument__return-type">int&nbsp;</span><span class="phpdocumentor-signature__argument__name">$z</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">2</span><span> ]</span></span><span class="phpdocumentor-signature__argument"><span>[</span><span>, </span><span class="phpdocumentor-signature__argument__return-type">int&nbsp;</span><span class="phpdocumentor-signature__argument__name">$e</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">0</span><span> ]</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">object</span></code>
+                    <span class="phpdocumentor-signature__name">setSalatLocation</span><span>(</span><span class="phpdocumentor-signature__argument"><span>[</span><span class="phpdocumentor-signature__argument__return-type">float&nbsp;</span><span class="phpdocumentor-signature__argument__name">$l1</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">36.20278</span><span> ]</span></span><span class="phpdocumentor-signature__argument"><span>[</span><span>, </span><span class="phpdocumentor-signature__argument__return-type">float&nbsp;</span><span class="phpdocumentor-signature__argument__name">$l2</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">37.15861</span><span> ]</span></span><span class="phpdocumentor-signature__argument"><span>[</span><span>, </span><span class="phpdocumentor-signature__argument__return-type">float&nbsp;</span><span class="phpdocumentor-signature__argument__name">$z</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">2</span><span> ]</span></span><span class="phpdocumentor-signature__argument"><span>[</span><span>, </span><span class="phpdocumentor-signature__argument__return-type">int&nbsp;</span><span class="phpdocumentor-signature__argument__name">$e</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">0</span><span> ]</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">object</span></code>
 
     <div class="phpdocumentor-label-line">
         </div>
@@ -4867,7 +5310,7 @@ Fajr Angle = $fajrArc, Isha Angle = $ishaArc</p>
             </dd>
                     <dt class="phpdocumentor-argument-list__entry">
                 <span class="phpdocumentor-signature__argument__name">$z</span>
-                : <span class="phpdocumentor-signature__argument__return-type">int</span>
+                : <span class="phpdocumentor-signature__argument__return-type">float</span>
                  = <span class="phpdocumentor-signature__argument__default-value">2</span>            </dt>
             <dd class="phpdocumentor-argument-list__definition">
                     <section class="phpdocumentor-description"><p>Time Zone, offset from UTC (see also Greenwich Mean Time)</p>
@@ -4926,6 +5369,12 @@ Fajr Angle = $fajrArc, Isha Angle = $ishaArc</p>
         <a href="classes/ArPHP-I18N-Arabic.html#method_setSimilarityWeight" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">5856</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Set Similarity Weight</p>
 
@@ -4998,6 +5447,12 @@ Fajr Angle = $fajrArc, Isha Angle = $ishaArc</p>
         <a href="classes/ArPHP-I18N-Arabic.html#method_setSoundexCode" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">2850</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Set the mapping code of the soundex key (default value is &quot;soundex&quot;)</p>
 
@@ -5063,6 +5518,12 @@ Fajr Angle = $fajrArc, Isha Angle = $ishaArc</p>
         <a href="classes/ArPHP-I18N-Arabic.html#method_setSoundexLang" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">2831</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Set the language of the soundex key (default value is &quot;en&quot;)</p>
 
@@ -5128,6 +5589,12 @@ Fajr Angle = $fajrArc, Isha Angle = $ishaArc</p>
         <a href="classes/ArPHP-I18N-Arabic.html#method_setSoundexLen" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">2812</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Set the length of soundex key (default value is 4)</p>
 
@@ -5193,6 +5660,12 @@ Fajr Angle = $fajrArc, Isha Angle = $ishaArc</p>
         <a href="classes/ArPHP-I18N-Arabic.html#method_similar_text" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">5830</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Calculate the similarity between two Arabic strings</p>
 
@@ -5229,8 +5702,7 @@ Fajr Angle = $fajrArc, Isha Angle = $ishaArc</p>
                 : <span class="phpdocumentor-signature__argument__return-type">float|null</span>
                  = <span class="phpdocumentor-signature__argument__default-value">null</span>            </dt>
             <dd class="phpdocumentor-argument-list__definition">
-                    <section class="phpdocumentor-description"><p>[optional] By passing a reference as the third argument, this will be filled
-with the percentage of similarity between the two strings.</p>
+                    <section class="phpdocumentor-description"><p>Optional output parameter for the similarity percentage.</p>
 </section>
 
             </dd>
@@ -5260,7 +5732,7 @@ with the percentage of similarity between the two strings.</p>
         <h5 class="phpdocumentor-return-value__heading">Return values</h5>
         <span class="phpdocumentor-signature__response_type">float</span>
                     &mdash;
-                <section class="phpdocumentor-description"><p>The number of matching chars in both strings.</p>
+                <section class="phpdocumentor-description"><p>Weighted similarity score.</p>
 </section>
 
             </section>
@@ -5277,6 +5749,12 @@ with the percentage of similarity between the two strings.</p>
         <a href="classes/ArPHP-I18N-Arabic.html#method_soundex" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">2967</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Arabic soundex algorithm takes Arabic word as an input and produces a
 character string which identifies a set words that are (roughly)
@@ -5344,6 +5822,12 @@ phonetically alike.</p>
         <a href="classes/ArPHP-I18N-Arabic.html#method_spellGetMisspelled" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">756</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Spell Check</p>
 
@@ -5405,6 +5889,12 @@ phonetically alike.</p>
         <a href="classes/ArPHP-I18N-Arabic.html#method_spellSuggestCorrections" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">771</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Spell Suggest Corrections</p>
 
@@ -5466,6 +5956,12 @@ phonetically alike.</p>
         <a href="classes/ArPHP-I18N-Arabic.html#method_standard" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">1281</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">This function will standardize Arabic text to follow writing standards
 (just like magazine/newspapers rules), for example spaces before and
@@ -5535,6 +6031,12 @@ after punctuations, brackets and units etc .</p>
         <a href="classes/ArPHP-I18N-Arabic.html#method_str2int" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">2252</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Convert Arabic idiom number string into Integer</p>
 
@@ -5600,6 +6102,12 @@ after punctuations, brackets and units etc .</p>
         <a href="classes/ArPHP-I18N-Arabic.html#method_stripHarakat" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">5010</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Strip Harakat</p>
 
@@ -5710,12 +6218,18 @@ after punctuations, brackets and units etc .</p>
         <a href="classes/ArPHP-I18N-Arabic.html#method_strtotime" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">1357</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Arabic arStrToTime Function</p>
 
     <code class="phpdocumentor-code phpdocumentor-signature ">
     <span class="phpdocumentor-signature__visibility">public</span>
-                    <span class="phpdocumentor-signature__name">strtotime</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__return-type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$text</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__return-type">int&nbsp;</span><span class="phpdocumentor-signature__argument__name">$now</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">int</span></code>
+                    <span class="phpdocumentor-signature__name">strtotime</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__return-type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$text</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__return-type">int&nbsp;</span><span class="phpdocumentor-signature__argument__name">$now</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">int|false</span></code>
 
     <div class="phpdocumentor-label-line">
         </div>
@@ -5772,9 +6286,9 @@ the current time if none is supplied.</p>
 
             <section>
         <h5 class="phpdocumentor-return-value__heading">Return values</h5>
-        <span class="phpdocumentor-signature__response_type">int</span>
+        <span class="phpdocumentor-signature__response_type">int|false</span>
                     &mdash;
-                <section class="phpdocumentor-description"><p>Returns a timestamp on success, FALSE otherwise</p>
+                <section class="phpdocumentor-description"><p>Unix timestamp on success, false on failure.</p>
 </section>
 
             </section>
@@ -5791,6 +6305,12 @@ the current time if none is supplied.</p>
         <a href="classes/ArPHP-I18N-Arabic.html#method_swapAe" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">2525</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Make conversion to swap that odd Arabic text by original English sentence
 you meant when you type on your keyboard (if keyboard language was incorrect)</p>
@@ -5857,6 +6377,12 @@ you meant when you type on your keyboard (if keyboard language was incorrect)</p
         <a href="classes/ArPHP-I18N-Arabic.html#method_swapAf" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">2581</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Make conversion to swap that odd Arabic text by original French sentence
 you meant when you type on your keyboard (if keyboard language was incorrect)</p>
@@ -5923,6 +6449,12 @@ you meant when you type on your keyboard (if keyboard language was incorrect)</p
         <a href="classes/ArPHP-I18N-Arabic.html#method_swapEa" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">2565</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Make conversion to swap that odd English text by original Arabic sentence
 you meant when you type on your keyboard (if keyboard language was incorrect)</p>
@@ -5989,6 +6521,12 @@ you meant when you type on your keyboard (if keyboard language was incorrect)</p
         <a href="classes/ArPHP-I18N-Arabic.html#method_swapFa" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">2597</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Make conversion to swap that odd French text by original Arabic sentence
 you meant when you type on your keyboard (if keyboard language was incorrect)</p>
@@ -6055,6 +6593,12 @@ you meant when you type on your keyboard (if keyboard language was incorrect)</p
         <a href="classes/ArPHP-I18N-Arabic.html#method_utf8Glyphs" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">3268</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Convert Arabic string into glyph joining in UTF-8
 hexadecimals stream (take care of whole the document including English
@@ -6084,7 +6628,7 @@ sections as well as numbers and arcs etc...)</p>
                 : <span class="phpdocumentor-signature__argument__return-type">int</span>
                  = <span class="phpdocumentor-signature__argument__default-value">50</span>            </dt>
             <dd class="phpdocumentor-argument-list__definition">
-                    <section class="phpdocumentor-description"><p>Max number of chars you can fit in one line</p>
+                    <section class="phpdocumentor-description"><p>Max Unicode code points per line. A base and its combining marks stay together</p>
 </section>
 
             </dd>
@@ -6116,6 +6660,16 @@ sections as well as numbers and arcs etc...)</p>
     </h5>
     <dl class="phpdocumentor-tag-list">
                                     <dt class="phpdocumentor-tag-list__entry">
+                    <span class="phpdocumentor-tag__name">throws</span>
+                </dt>
+                <dd class="phpdocumentor-tag-list__definition">
+                                                                <span class="phpdocumentor-tag-link"><abbr title="\InvalidArgumentException">InvalidArgumentException</abbr></span>
+                                                            
+                                                 <section class="phpdocumentor-description"><p>If $max_chars is less than one.</p>
+</section>
+
+                                    </dd>
+                                                <dt class="phpdocumentor-tag-list__entry">
                     <span class="phpdocumentor-tag__name">author</span>
                 </dt>
                 <dd class="phpdocumentor-tag-list__definition">
@@ -6151,6 +6705,12 @@ as numbers and arcs etc...)</p>
         <a href="classes/ArPHP-I18N-Arabic.html#method_volc" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">4892</span>
+
+    </aside>
 
         <p class="phpdocumentor-summary">Determine if an Open Location Code is valid.</p>
 
@@ -6214,6 +6774,64 @@ as numbers and arcs etc...)</p>
                 <section class="phpdocumentor-description"><p>String represents a valid Open Location Code.</p>
 </section>
 
+            </section>
+
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -public
+                                                        "
+>
+    <h4 class="phpdocumentor-element__name" id="method_withPsr16Cache">
+        withPsr16Cache()
+        <a href="classes/ArPHP-I18N-Arabic.html#method_withPsr16Cache" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Arabic.php"><a href="files/arabic.html">Arabic.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">484</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Enable PSR-16 caching.</p>
+
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">public</span>
+                    <span class="phpdocumentor-signature__name">withPsr16Cache</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__return-type"><abbr title="\Psr\SimpleCache\CacheInterface">CacheInterface</abbr>&nbsp;</span><span class="phpdocumentor-signature__argument__name">$cache</span></span><span class="phpdocumentor-signature__argument"><span>[</span><span>, </span><span class="phpdocumentor-signature__argument__return-type">int|null&nbsp;</span><span class="phpdocumentor-signature__argument__name">$ttl</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">86400</span><span> ]</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">$this</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+    
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-signature__argument__name">$cache</span>
+                : <span class="phpdocumentor-signature__argument__return-type"><abbr title="\Psr\SimpleCache\CacheInterface">CacheInterface</abbr></span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-signature__argument__name">$ttl</span>
+                : <span class="phpdocumentor-signature__argument__return-type">int|null</span>
+                 = <span class="phpdocumentor-signature__argument__default-value">86400</span>            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Default TTL in seconds (null = forever, per backend)</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+
+    
+
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">$this</span>
             </section>
 
 </article>
@@ -6313,6 +6931,125 @@ as numbers and arcs etc...)</p>
 
     </article>
                                 </section>
+                <section class="phpdocumentor-on-this-page__sidebar">
+
+<section data-search-form class="phpdocumentor-search">
+    <label>
+        <span class="visually-hidden">Search for</span>
+        <svg class="phpdocumentor-search__icon" width="21" height="20" viewBox="0 0 21 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="7.5" cy="7.5" r="6.5" stroke="currentColor" stroke-width="2"/>
+            <line x1="12.4892" y1="12.2727" x2="19.1559" y2="18.9393" stroke="currentColor" stroke-width="3"/>
+        </svg>
+        <input type="search" class="phpdocumentor-field phpdocumentor-search__field" placeholder="Loading .." disabled />
+    </label>
+</section>
+                                
+    <section class="phpdocumentor-on-this-page__content">
+        <strong class="phpdocumentor-on-this-page__title">On this page</strong>
+
+        <ul class="phpdocumentor-list -clean">
+            <li class="phpdocumentor-on-this-page-section__title">Table Of Contents</li>
+            <li>
+                <ul class="phpdocumentor-list -clean">
+                                                            <li><a href="classes/ArPHP-I18N-Arabic.html#toc-properties">Properties</a></li>
+                                                            <li><a href="classes/ArPHP-I18N-Arabic.html#toc-methods">Methods</a></li>
+                                    </ul>
+            </li>
+            
+                            <li class="phpdocumentor-on-this-page-section__title">Properties</li>
+                <li>
+                    <ul class="phpdocumentor-list -clean">
+                                                    <li class=""><a href="classes/ArPHP-I18N-Arabic.html#property_version">$version</a></li>
+                                            </ul>
+                </li>
+            
+                        <li class="phpdocumentor-on-this-page-section__title">Methods</li>
+            <li>
+                <ul class="phpdocumentor-list -clean">
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method___construct">__construct()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_addGlyphs">addGlyphs()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_ar2en">ar2en()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_arDialect">arDialect()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_arIdentify">arIdentify()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_arNormalizeText">arNormalizeText()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_arPlural">arPlural()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_arQueryAllForms">arQueryAllForms()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_arQueryOrderBy">arQueryOrderBy()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_arQueryWhereCondition">arQueryWhereCondition()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_arSentiment">arSentiment()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_arSummary">arSummary()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_arSummaryKeywords">arSummaryKeywords()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_arSummaryLoadExtra">arSummaryLoadExtra()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_date">date()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_dateCorrection">dateCorrection()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_dd2dms">dd2dms()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_dd2olc">dd2olc()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_diffForHumans">diffForHumans()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_dms2dd">dms2dd()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_en2ar">en2ar()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_fixKeyboardLang">fixKeyboardLang()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_getDateMode">getDateMode()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_getNorm">getNorm()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_getNumberFeminine">getNumberFeminine()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_getNumberFormat">getNumberFormat()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_getNumberOrder">getNumberOrder()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_getPrayTime">getPrayTime()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_getQibla">getQibla()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_getQueryArrFields">getQueryArrFields()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_getQueryMode">getQueryMode()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_getQueryStrFields">getQueryStrFields()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_getSimilarityWeight">getSimilarityWeight()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_getSoundexCode">getSoundexCode()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_getSoundexLang">getSoundexLang()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_getSoundexLen">getSoundexLen()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_hijriMonthDays">hijriMonthDays()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_int2indic">int2indic()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_int2str">int2str()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_int2strItem">int2strItem()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_isArabic">isArabic()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_isFemale">isFemale()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_mktime">mktime()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_mktimeCorrection">mktimeCorrection()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_money2str">money2str()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_noDots">noDots()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_olc2dd">olc2dd()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_romanizeAlaLc">romanizeAlaLc()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_setDateMode">setDateMode()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_setNorm">setNorm()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_setNumberFeminine">setNumberFeminine()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_setNumberFormat">setNumberFormat()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_setNumberOrder">setNumberOrder()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_setQueryArrFields">setQueryArrFields()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_setQueryMode">setQueryMode()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_setQueryStrFields">setQueryStrFields()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_setSalatConf">setSalatConf()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_setSalatDate">setSalatDate()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_setSalatLocation">setSalatLocation()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_setSimilarityWeight">setSimilarityWeight()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_setSoundexCode">setSoundexCode()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_setSoundexLang">setSoundexLang()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_setSoundexLen">setSoundexLen()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_similar_text">similar_text()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_soundex">soundex()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_spellGetMisspelled">spellGetMisspelled()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_spellSuggestCorrections">spellSuggestCorrections()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_standard">standard()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_str2int">str2int()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_stripHarakat">stripHarakat()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_strtotime">strtotime()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_swapAe">swapAe()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_swapAf">swapAf()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_swapEa">swapEa()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_swapFa">swapFa()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_utf8Glyphs">utf8Glyphs()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_volc">volc()</a></li>
+                                            <li class=""><a href="classes/ArPHP-I18N-Arabic.html#method_withPsr16Cache">withPsr16Cache()</a></li>
+                                    </ul>
+            </li>
+                    </ul>
+    </section>
+
+                </section>
                             </div>
             <section data-search-results class="phpdocumentor-search-results phpdocumentor-search-results--hidden">
     <section class="phpdocumentor-search-results__dialog">
