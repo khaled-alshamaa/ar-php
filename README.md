@@ -197,7 +197,7 @@ or in bibtex format
   title={Ar-PHP, PHP library for website developers to process Arabic content},
   author={Al-Shamaa, Khaled},
   url={https://github.com/khaled-alshamaa/ar-php},
-  version = {7.0.0},
+  version = {7.5.0},
   year={2026}
 }
 ```
