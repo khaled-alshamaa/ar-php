@@ -1,6 +1,6 @@
 # ArPHP Library - Change Log
 
-<!--* Version [7.5.0](#whats-new-in-arphp-750-release-date-dec-18-2026) _(release date: Dec 18, 2026)_-->
+* Version [7.5.0](#whats-new-in-arphp-750-release-date-dec-18-2026) _(release date: Dec 18, 2026)_
 * Version [7.0.0](#whats-new-in-arphp-700-release-date-mar-7-2025) _(release date: Mar 7, 2025)_
 * Version [6.3.4](#whats-new-in-arphp-634-release-date-apr-5-2023) _(release date: Apr 5, 2023)_
 * Version [6.3.3](#whats-new-in-arphp-633-release-date-apr-1-2023) _(release date: Apr 1, 2023)_
@@ -35,7 +35,7 @@
 * Version [1.1.0](#whats-new-in-arphp-110-release-date-mar-10-2008) _(release date: Mar 10, 2008)_
 * Version [1.0.0](#whats-new-in-arphp-100-release-date-feb-24-2008) _(release date: Feb 24, 2008)_
 
-<!--
+
 ## What's new in ArPHP 7.5.0 _(release date: Dec 18, 2026)_
 
 * Added support for the 2012 ALA-LC Arabic romanization standard in `ar2en()`. The new `romanizeAlaLc()` method accepts word-level guidance for ambiguous readings, capitalization, and construct endings. See the [ALA-LC Arabic Romanization Table](https://www.loc.gov/catdir/cpso/romanization/arabic.pdf).
@@ -69,7 +69,7 @@
 * Introduce Ar-PHP Agent Skill to enable AI coding agents to discover and correctly use the library, with comprehensive API guidance, Arabic NLP and LLM integration workflows, and agent evaluation scenarios.
 
 [Top](#arphp-library---change-log)
--->
+
 
 ## What's new in ArPHP 7.0.0 _(release date: Mar 7, 2025)_
 
