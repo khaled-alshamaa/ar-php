@@ -57,7 +57,7 @@ final class ArabicTest extends TestCase
         $Arabic->setNumberFeminine(2);
         $Arabic->setNumberFormat(2);
 
-        $expected[] = 'مئة وواحدة وأربعين مليار وخمسمئة واثنتين وتسعين مليون وستمئة وثلاث وخمسين ألف وخمسمئة وتسع وثمانين';
+        $expected[] = 'مئة وواحد وأربعين مليار وخمسمئة واثنين وتسعين مليون وستمئة وثلاثة وخمسين ألف وخمسمئة وتسع وثمانين';
         $actual[]   = $Arabic->int2str(141592653589);
 
         $Arabic->setNumberFeminine(2);
@@ -65,6 +65,25 @@ final class ArabicTest extends TestCase
 
         $expected[] = 'سالب ألفين وسبعمئة وتسع وأربعين فاصلة ثلاثمئة وسبع عشرة';
         $actual[]   = $Arabic->int2str('-2749.317');
+
+        $Arabic->setNumberFormat(1);
+
+        $expected[] = 'خمسة آلاف ومئتان وثلاث';
+        $actual[]   = $Arabic->int2str(5203);
+
+        $expected[] = 'ثلاثة ملايين وثلاثة عشر ألف';
+        $actual[]   = $Arabic->int2str(3013000);
+
+        $Arabic->setNumberFeminine(1);
+
+        $expected[] = 'مئة وخمسة آلاف';
+        $actual[]   = $Arabic->int2str(105000);
+
+        $expected[] = 'مئتان وثلاثة ملايين';
+        $actual[]   = $Arabic->int2str(203000000);
+
+        $expected[] = 'خمسة آلاف ليرة';
+        $actual[]   = $Arabic->money2str(5000, 'SYP', 'ar');
 
         $Arabic->setNumberFeminine(1);
         $Arabic->setNumberFormat(1);

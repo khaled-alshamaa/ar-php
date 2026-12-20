@@ -2375,14 +2375,28 @@ class Arabic
 
             for ($i = $blocks_num; $i >= 0; $i--) {
                 $number = floor((float)$blocks[$i]);
-                $text   = $this->arNumberWrittenBlock((int)$number);
+
+                if ($i != 0 && $this->arNumberOrder == 1) {
+                    // A multiplier counts ألف, مليون or مليار, which are masculine whatever
+                    // the counted item is: خمسة آلاف ليرة, ثلاثة وخمسون ألف ليرة
+                    $feminine = $this->arNumberFeminine;
+                    $this->arNumberFeminine = 1;
+                    $text = $this->arNumberWrittenBlock((int)$number);
+                    $this->arNumberFeminine = $feminine;
+                } else {
+                    $text = $this->arNumberWrittenBlock((int)$number);
+                }
+
+                // The scale word follows the last part of a compound multiplier:
+                // مئة وخمسة آلاف, as خمسة آلاف
+                $last = $number % 100;
 
                 if ($text) {
                     if ($number == 1 && $i != 0) {
                         $text = $this->arNumberComplications[$i][4];
                     } elseif ($number == 2 && $i != 0) {
                         $text = $this->arNumberComplications[$i][$this->arNumberFormat];
-                    } elseif ($number > 2 && $number < 11 && $i != 0) {
+                    } elseif ($last > 2 && $last < 11 && $i != 0) {
                         $text .= ' ' . $this->arNumberComplications[$i][3];
                     } elseif ($i != 0) {
                         $text .= ' ' . $this->arNumberComplications[$i][4];
