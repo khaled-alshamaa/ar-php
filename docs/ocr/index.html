@@ -1,0 +1,125 @@
+<!doctype html>
+<!-- Original integration: LGPL-3.0-or-later OR Waqf Public License 2.0.
+Waraqa alphabet and reader: Apache-2.0. See NOTICE-Waraqa.txt and licenses.html.
+Browser adaptation: canvas input, decoding, lossless unpacking and local inference. -->
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ورقة | قراءة سطر عربي</title>
+<style>
+body{background:#f1f6f5;color:#133d40;font:17px/1.7 system-ui;margin:6vh auto;width:min(92%,760px)}
+main{background:white;border:1px solid #d5e5e0;border-radius:20px;padding:5%}
+small,footer{color:#507173;font-size:14px}h1{margin:6px 0;font-size:29px}
+canvas,textarea{box-sizing:border-box;width:100%;border:1px solid #bdd6d0;border-radius:10px;margin:12px 0}
+textarea{font:24px/1.6 serif;padding:12px;color:inherit}
+button,label{display:inline-block;cursor:pointer;border:0;border-radius:9px;background:#deefea;color:inherit;font:inherit;padding:8px 16px;margin:4px 0}
+#run{background:#07695f;color:white}button:disabled{opacity:.5}footer{margin:16px 0}input{max-width:100%}
+</style>
+<main>
+<small dir="ltr">WARAQA v1 INT8 · ONNX Runtime Web · WASM</small>
+<h1>قراءة سطر عربي مطبوع</h1>
+جرّب الصورة أدناه أو اختر صورة مقصوصة حول سطر واحد بخلفية فاتحة.
+<canvas id="preview" width="820" height="96"></canvas>
+<label>اختيار صورة<input hidden id="file" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<button id="demo">استعادة المثال</button>
+<button id="run">قراءة السطر</button>
+<p role="status" id="status"></p>
+<textarea id="out" aria-label="النص المستخرج" placeholder="سيظهر النص هنا" rows="2"></textarea>
+<button id="copy">نسخ النص</button>
+</main>
+<footer align="center">تُعالج الصورة على جهازك. يستخدم المثال نموذج الكتب المُيسّرة ومحرك Microsoft ONNX Runtime Web 1.23.2.<br><a href="licenses.html" target="_blank" rel="noopener">التراخيص وحقوق المساهمين والمصادر</a></footer>
+<script src="ort.wasm.min.js"></script>
+<script>
+const $=id=>document.getElementById(id), canvas=$('preview'), ctx=canvas.getContext('2d');
+const say=s=>$('status').textContent=s;
+function clear(w,h){
+  canvas.width=w;canvas.height=h;ctx.fillStyle='white';ctx.fillRect(0,0,w,h);
+  $('out').value='';say('');
+}
+function sample(){
+  clear(820,96);ctx.fillStyle='black';ctx.font='52px serif';ctx.textAlign='center';
+  ctx.fillText('اللغة العربية لغة جميلة',410,65);
+  $('file').value='';
+}
+sample();
+$('demo').onclick=sample;
+$('file').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{
+    const im=await createImageBitmap(f);
+    clear(im.width,im.height);ctx.drawImage(im,0,0);im.close();
+  }catch{say('تعذّر فتح الصورة.')}
+};
+ort.env.wasm.numThreads=1;
+let model;
+async function unpack(path){
+  const r=await fetch(path);
+  if(!r.ok) throw Error(path+' '+r.status);
+  if(r.headers.get('Content-Encoding')==='gzip') return r.arrayBuffer();
+  const stream=r.body.pipeThrough(new DecompressionStream('gzip'));
+  return new Response(stream).arrayBuffer();
+}
+async function load(){
+  const [wasm,packed]=await Promise.all([
+    unpack('ort-wasm-simd-threaded.wasm.gz'),unpack('v1-int8.onnx.shuffle2.gz')
+  ]);
+  // Restore original byte order: even offsets followed by odd offsets on disk.
+  const src=new Uint8Array(packed), weights=new Uint8Array(src.length);
+  const mid=Math.ceil(src.length/2);
+  for(let i=0;i<src.length;i++) weights[i]=src[(i>>>1)+(i%2)*mid];
+  ort.env.wasm.wasmBinary=new Uint8Array(wasm);
+  try{
+    return await ort.InferenceSession.create(weights,{executionProviders:['wasm']});
+  }finally{ort.env.wasm.wasmBinary=undefined}
+}
+// Alphabet from the bundled v1-int8.onnx metadata. Class 0 is CTC blank.
+const alphabet=[" ", "ا", "ی", "ر", "د", "ن", "ه", "م", "و", "ب", "ت", "ک", "س", "ش", "ل", "ز", "‌", ".", "گ", "ف", "خ", "ق", "ع", "،", "ج", "آ", "ح", "پ", "چ", "ط", "ص", ":", "غ", "«", "»", "ذ", "ض", "ظ", "؟", "ث", "ئ", "ِ", "e", "ً", "*", "-", "!", ")", "(", "a", "؛", "i", "n", "o", "ژ", "۱", "ٔ", "r", "t", "1", "َ", "\"", "s", "ـ", "أ", "l", "2", "ّ", "۲", ",", "0", "ُ", "c", "۰", "۳", "d", "3", "h", "۹", "u", "ؤ", "9", "۵", "m", "۴", "5", "4", "۸", "ْ", "g", "6", "۶", "p", "۷", "8", "7", "y", "f", "S", "A", "ء", "P", "C", "b", "/", "M", "v", "w", "T", "k", "B", "D", "R", "I", "ة", "–", "E", "_", "[", "]", "L", "N", "H", "F", "G", "W", "J", "•", "O", "”", "“", "إ", ";", "K", "x", "z", "…", "V", "U", "—", "'", "=", "Y", "&", "+", "ٌ", "%", "j", "’", "←", "q", "Q", "Z", "·", "X", "#", "é", "{", "}", "ٍ", "‘", "|", "?", "$", "`", ">", "×", "@", "٬", "٪", "›", "٫", "ü", "‹", "\\", "^", "о", "è", "<", "ö", "ä", "ك", "ي", "ى", "ٱ", "٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩", "ٰ", "ٓ", "ٕ", "ٖ", "ٗ", "ۡ", "۟", "ۥ", "ۦ", "﴾", "﴿", "ﷺ", "ﷻ", "۝", "۞", "۩", "ؐ", "ؑ", "ؒ", "ؓ", "٭", "؍", "؞", "~", "§", "÷", "±", "°"];
+function prepare(){
+  const w=Math.max(8,Math.min(2048,Math.round(canvas.width*64/canvas.height)));
+  const stride=Math.ceil((w+16)/4)*4;
+  const c=document.createElement('canvas');c.width=w;c.height=64;
+  const g=c.getContext('2d');g.imageSmoothingQuality='high';
+  g.drawImage(canvas,0,0,w,64);
+  const p=g.getImageData(0,0,w,64).data, a=new Float32Array(64*stride);
+  for(let y=0,i=0;y<64;y++)for(let x=0;x<w;x++,i+=4)
+    a[y*stride+x]=1-(.299*p[i]+.587*p[i+1]+.114*p[i+2])/255;
+  return {image:new ort.Tensor('float32',a,[1,1,64,stride]),
+          widths:new ort.Tensor('int64',BigInt64Array.of(BigInt(w)),[1])};
+}
+function decode(scores,length){
+  const n=scores.dims[2],d=scores.data;
+  if(n!==alphabet.length+1)throw Error('Unexpected alphabet size '+n);
+  let s='',prev=0;
+  for(let t=0;t<Number(length.data[0]);t++){
+    let k=0;
+    for(let j=1;j<n;j++)if(d[t*n+j]>d[t*n+k])k=j;
+    if(k && k!==prev)s+=alphabet[k-1];
+    prev=k;
+  }
+  // Approximate visual-to-logical order for Arabic with numbers or Latin words.
+  s=s.trim();
+  if(!/\p{Script=Arabic}/u.test(s))return s;
+  const parts=s.match(/[A-Za-z0-9٠-٩۰-۹]+(?:[ .,:/+\-٫٬]+[A-Za-z0-9٠-٩۰-۹]+)*|./gu)||[];
+  const mirror={'(':')',')':'(', '[':']',']':'[','{':'}','}':'{'};
+  return parts.reverse().map(c=>mirror[c]||c).join('').normalize('NFC');
+}
+$('run').onclick=async()=>{
+  const buttons=document.querySelectorAll('button,input');
+  buttons.forEach(b=>b.disabled=true);$('out').value='';
+  try{
+    if(!model){say('تحميل النموذج المحلي…');model=await load()}
+    say('جارٍ التعرّف…');
+    const feeds=prepare(),start=performance.now();
+    const result=await model.run(feeds);
+    const ms=Math.round(performance.now()-start);
+    $('out').value=decode(...model.outputNames.map(name=>result[name]));
+    say(($('out').value?'زمن الاستدلال ':'لم يظهر نص. زمن الاستدلال ')+ms+' مللي ثانية');
+  }catch(e){say('تعذّرت القراءة. افتح الصفحة عبر خادم محلي. '+e);console.error(e)}
+  finally{buttons.forEach(b=>b.disabled=false)}
+};
+$('copy').onclick=async()=>{
+  $('out').select();
+  try{await navigator.clipboard.writeText($('out').value);say('نُسخ النص.')}
+  catch{say('انسخ النص المحدّد يدوياً.')}
+};
+</script></html>
