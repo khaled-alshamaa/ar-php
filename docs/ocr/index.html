@@ -1,11 +1,11 @@
 <!doctype html>
 <!-- Original integration: LGPL-3.0-or-later OR Waqf Public License 2.0.
-Waraqa alphabet and reader: Apache-2.0. See NOTICE-Waraqa.txt and licenses.html.
-Browser adaptation: canvas input, decoding, lossless unpacking and local inference. -->
+Waraqa alphabet and reader: Apache-2.0. See licenses.html.
+Detector adapted from Waraqa book/lines.onnx: Per-channel INT8 Conv weights with floating-point activations. Activation Q/DQ removed., opset 13, Gzip. Browser adaptation: canvas input, decoding, lossless unpacking and local inference. -->
 <html lang="ar" dir="rtl">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ورقة | قراءة سطر عربي</title>
+<title>ورقة | قراءة صفحة عربية</title>
 <style>
 body{background:#f1f6f5;color:#133d40;font:17px/1.7 system-ui;margin:6vh auto;width:min(92%,760px)}
 main{background:white;border:1px solid #d5e5e0;border-radius:20px;padding:5%}
@@ -14,31 +14,32 @@ canvas,textarea{box-sizing:border-box;width:100%;border:1px solid #bdd6d0;border
 textarea{font:24px/1.6 serif;padding:12px;color:inherit}
 button,label{display:inline-block;cursor:pointer;border:0;border-radius:9px;background:#deefea;color:inherit;font:inherit;padding:8px 16px;margin:4px 0}
 #run{background:#07695f;color:white}button:disabled{opacity:.5}footer{margin:16px 0}input{max-width:100%}
-</style>
+.sheet{position:relative;margin:12px 0}canvas{display:block;margin:0;border:none}#boxes{position:absolute;inset:0}i{position:absolute;box-sizing:border-box;border:1px solid #da9419;background:#079f8509}select{font:inherit;padding:4px 12px;border:1px solid #abc;border-radius:8px}</style>
 <main>
-<small dir="ltr">WARAQA v1 INT8 · ONNX Runtime Web · WASM</small>
-<h1>قراءة سطر عربي مطبوع</h1>
-جرّب الصورة أدناه أو اختر صورة مقصوصة حول سطر واحد بخلفية فاتحة.
-<canvas id="preview" width="820" height="96"></canvas>
+<small dir="ltr">WARAQA · INT8 Reader + weights INT8 Detector · ONNX Runtime Web · WASM</small>
+<h1>قراءة صفحة عربية مطبوع</h1>
+اختر صورة واضحة لصفحة مستقيمة بعمود واحد، أو جرّب المثال أدناه.<p><select id="mode"><option value="page">صفحة كاملة</option><option value="line">سطر واحد</option></select></p>
+<div class="sheet"><canvas id="preview" width="820" height="96"></canvas><div id="boxes"></div></div>
 <label>اختيار صورة<input hidden id="file" type="file" accept="image/png,image/jpeg,image/webp"></label>
 <button id="demo">استعادة المثال</button>
-<button id="run">قراءة السطر</button>
+<button id="run">استخراج النص</button>
 <p role="status" id="status"></p>
-<textarea id="out" aria-label="النص المستخرج" placeholder="سيظهر النص هنا" rows="2"></textarea>
+<textarea id="out" aria-label="النص المستخرج" placeholder="سيظهر النص هنا" rows="6"></textarea>
 <button id="copy">نسخ النص</button>
 </main>
-<footer align="center">تُعالج الصورة على جهازك. يستخدم المثال نموذج الكتب المُيسّرة ومحرك Microsoft ONNX Runtime Web 1.23.2.<br><a href="licenses.html" target="_blank" rel="noopener">التراخيص وحقوق المساهمين والمصادر</a></footer>
+<footer>تُعالج الصورة على جهازك. يستخدم المثال نموذج الكتب المُيسّرة ومحرك Microsoft ONNX Runtime Web 1.23.2.<br><a href="licenses.html" target="_blank" rel="noopener">التراخيص وحقوق المساهمين والمصادر</a></footer>
 <script src="ort.wasm.min.js"></script>
 <script>
 const $=id=>document.getElementById(id), canvas=$('preview'), ctx=canvas.getContext('2d');
 const say=s=>$('status').textContent=s;
 function clear(w,h){
-  canvas.width=w;canvas.height=h;ctx.fillStyle='white';ctx.fillRect(0,0,w,h);
+  $('boxes').innerHTML='';canvas.width=w;canvas.height=h;ctx.fillStyle='white';ctx.fillRect(0,0,w,h);
   $('out').value='';say('');
 }
 function sample(){
-  clear(820,96);ctx.fillStyle='black';ctx.font='52px serif';ctx.textAlign='center';
-  ctx.fillText('اللغة العربية لغة جميلة',410,65);
+  clear(1050,560);ctx.fillStyle='black';ctx.font='46px serif';ctx.textAlign='right';
+  $('mode').value='page';
+  ['اللغة العربية لغة جميلة','تحتوي المكتبة على مجموعة من الكتب','يقرأ خالد كتابا عن الزراعة','تحتاج النباتات إلى الماء والضوء','تساعدنا القراءة على اكتساب المعرفة','العلم نور'].forEach((t,i)=>ctx.fillText(t,990,85+i*80));
   $('file').value='';
 }
 sample();
@@ -74,12 +75,12 @@ async function load(){
 }
 // Alphabet from the bundled v1-int8.onnx metadata. Class 0 is CTC blank.
 const alphabet=[" ", "ا", "ی", "ر", "د", "ن", "ه", "م", "و", "ب", "ت", "ک", "س", "ش", "ل", "ز", "‌", ".", "گ", "ف", "خ", "ق", "ع", "،", "ج", "آ", "ح", "پ", "چ", "ط", "ص", ":", "غ", "«", "»", "ذ", "ض", "ظ", "؟", "ث", "ئ", "ِ", "e", "ً", "*", "-", "!", ")", "(", "a", "؛", "i", "n", "o", "ژ", "۱", "ٔ", "r", "t", "1", "َ", "\"", "s", "ـ", "أ", "l", "2", "ّ", "۲", ",", "0", "ُ", "c", "۰", "۳", "d", "3", "h", "۹", "u", "ؤ", "9", "۵", "m", "۴", "5", "4", "۸", "ْ", "g", "6", "۶", "p", "۷", "8", "7", "y", "f", "S", "A", "ء", "P", "C", "b", "/", "M", "v", "w", "T", "k", "B", "D", "R", "I", "ة", "–", "E", "_", "[", "]", "L", "N", "H", "F", "G", "W", "J", "•", "O", "”", "“", "إ", ";", "K", "x", "z", "…", "V", "U", "—", "'", "=", "Y", "&", "+", "ٌ", "%", "j", "’", "←", "q", "Q", "Z", "·", "X", "#", "é", "{", "}", "ٍ", "‘", "|", "?", "$", "`", ">", "×", "@", "٬", "٪", "›", "٫", "ü", "‹", "\\", "^", "о", "è", "<", "ö", "ä", "ك", "ي", "ى", "ٱ", "٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩", "ٰ", "ٓ", "ٕ", "ٖ", "ٗ", "ۡ", "۟", "ۥ", "ۦ", "﴾", "﴿", "ﷺ", "ﷻ", "۝", "۞", "۩", "ؐ", "ؑ", "ؒ", "ؓ", "٭", "؍", "؞", "~", "§", "÷", "±", "°"];
-function prepare(){
-  const w=Math.max(8,Math.min(2048,Math.round(canvas.width*64/canvas.height)));
+function prepare(x0,y0,cw,ch){
+  const w=Math.max(8,Math.min(2048,Math.round(cw*64/ch)));
   const stride=Math.ceil((w+16)/4)*4;
   const c=document.createElement('canvas');c.width=w;c.height=64;
   const g=c.getContext('2d');g.imageSmoothingQuality='high';
-  g.drawImage(canvas,0,0,w,64);
+  g.drawImage(canvas,x0,y0,cw,ch,0,0,w,64);
   const p=g.getImageData(0,0,w,64).data, a=new Float32Array(64*stride);
   for(let y=0,i=0;y<64;y++)for(let x=0;x<w;x++,i+=4)
     a[y*stride+x]=1-(.299*p[i]+.587*p[i+1]+.114*p[i+2])/255;
@@ -103,19 +104,73 @@ function decode(scores,length){
   const mirror={'(':')',')':'(', '[':']',']':'[','{':'}','}':'{'};
   return parts.reverse().map(c=>mirror[c]||c).join('').normalize('NFC');
 }
+let detector;
+async function detect(){
+  if(!detector)detector=await ort.InferenceSession.create(await unpack('lines-int8.onnx.gz'),{executionProviders:['wasm']});
+  const W=canvas.width,H=canvas.height,scale=Math.min(1,960/Math.max(W,H));
+  const size=n=>32*Math.max(1,Math.round(n*scale/32));
+  const c=document.createElement('canvas'),w=c.width=size(W),h=c.height=size(H);
+  const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(canvas,0,0,w,h);
+  const pix=g.getImageData(0,0,w,h).data,N=w*h,input=new Float32Array(3*N);
+  for(let i=0;i<N;i++){
+    const j=4*i,v=(.299*pix[j]+.587*pix[j+1]+.114*pix[j+2])/255;
+    input[i]=(v-.485)/.229;input[N+i]=(v-.456)/.224;input[2*N+i]=(v-.406)/.225;
+  }
+  const res=await detector.run({[detector.inputNames[0]]:new ort.Tensor('float32',input,[1,3,h,w])});
+  const map=res[detector.outputNames[0]],d=map.data;
+  if(d.length!==N)throw Error('Unexpected detector output '+map.dims);
+  // Connected regions in the DBNet probability map, grouped by vertical overlap.
+  const q=new Int32Array(N),rows=[];
+  for(let i=0;i<N;i++){
+    if(d[i]<.3)continue;
+    let l=w,r=0,t=h,b=0,sum=d[i],end=1;
+    q[0]=i;d[i]=0;
+    for(let k=0;k<end;k++){
+      const j=q[k],x=j%w,y=Math.floor(j/w);
+      l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);
+      for(let yy=Math.max(0,y-1);yy<=Math.min(h-1,y+1);yy++)
+        for(let xx=Math.max(0,x-1);xx<=Math.min(w-1,x+1);xx++){
+          const z=yy*w+xx;if(d[z]>=.3){sum+=d[z];q[end++]=z;d[z]=0}
+        }
+    }
+    if(end<10||sum/end<.55||b-t<2||r-l<3)continue;
+    const row=rows.find(a=>Math.min(a.b,b)-Math.max(a.t,t)>.48*Math.min(b-t,a.b-a.t));
+    if(row){row.l=Math.min(row.l,l);row.r=Math.max(row.r,r);row.t=Math.min(row.t,t);row.b=Math.max(row.b,b)}
+    else rows.push({l,r,t,b});
+  }
+  rows.sort((a,b)=>a.t-b.t);
+  return rows.map(({l,r,t,b},i)=>{
+    const pad=.68*(b-t+1),x=Math.max(0,l-pad),y=Math.max(0,t-pad,i?(rows[i-1].b+t)/2:0);
+    const bottom=Math.min(h,b+1+pad,i+1<rows.length?(b+rows[i+1].t)/2:h);
+    return [x*W/w,y*H/h,(Math.min(w,r+1+pad)-x)*W/w,(bottom-y)*H/h];
+  }).filter(a=>a[3]>2);
+}
 $('run').onclick=async()=>{
-  const buttons=document.querySelectorAll('button,input');
-  buttons.forEach(b=>b.disabled=true);$('out').value='';
+  const controls=document.querySelectorAll('button,input,select');
+  controls.forEach(b=>b.disabled=true);$('out').value='';$('boxes').innerHTML='';
   try{
-    if(!model){say('تحميل النموذج المحلي…');model=await load()}
-    say('جارٍ التعرّف…');
-    const feeds=prepare(),start=performance.now();
-    const result=await model.run(feeds);
-    const ms=Math.round(performance.now()-start);
-    $('out').value=decode(...model.outputNames.map(name=>result[name]));
-    say(($('out').value?'زمن الاستدلال ':'لم يظهر نص. زمن الاستدلال ')+ms+' مللي ثانية');
-  }catch(e){say('تعذّرت القراءة. افتح الصفحة عبر خادم محلي. '+e);console.error(e)}
-  finally{buttons.forEach(b=>b.disabled=false)}
+    const page=$('mode').value==='page',start=performance.now();
+    if(!model){say('تحميل قارئ النص…');model=await load()}
+    say('اكتشاف الأسطر…');
+    const rects=page?await detect():[[0,0,canvas.width,canvas.height]];
+    if(!rects.length){say('لم تُكتشف أسطر. جرّب صورة أوضح أو اختر وضع السطر الواحد.');return}
+    for(const [x,y,w,h] of rects){
+      const mark=document.createElement('i');
+      mark.style.cssText='left:'+100*x/canvas.width+'%;top:'+100*y/canvas.height+'%;width:'+100*w/canvas.width+'%;height:'+100*h/canvas.height+'%';
+      $('boxes').append(mark);
+    }
+    const lines=[];
+    for(let i=0;i<rects.length;i++){
+      say('قراءة السطر '+(i+1)+' من '+rects.length);
+      await new Promise(r=>setTimeout(r,12));
+      const result=await model.run(prepare(...rects[i]));
+      lines.push(decode(...model.outputNames.map(k=>result[k])));
+      $('boxes').children[i].style.borderColor='#008472';
+      $('out').value=lines.join('\n');
+    }
+    say('عدد الأسطر المكتشفة '+rects.length+' • زمن المعالجة '+((performance.now()-start)/1000).toFixed(2)+' ثانية');
+  }catch(e){say('تعذّرت القراءة. '+e);console.error(e)}
+  finally{controls.forEach(b=>b.disabled=false)}
 };
 $('copy').onclick=async()=>{
   $('out').select();

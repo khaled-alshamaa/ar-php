@@ -2,13 +2,13 @@
 <html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>حقوق المساهمين وتراخيص القراءة العربية</title>
 <style>body{margin:4vh auto;width:min(91%,740px);background:#f1f6f5;color:#133d40;font:17px/1.85 system-ui}section{background:white;border:1px solid #d5e5e0;padding:1em 1.4em;border-radius:15px;margin:1em 0}h2{font-size:1.2em;margin:0}a{color:#00685e;text-underline-offset:4px}h1{font-size:1.65em}details{padding:12px 0;border-top:1px solid #dae7e6}summary{cursor:pointer;color:#00685e}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.55 monospace} </style>
-<a href="index.html">العودة إلى قراءة السطر</a>
+<a href="index.html">العودة إلى قراءة الصفحة</a>
 <h1>حقوق المساهمين والتراخيص</h1>
 تفتح روابط التراخيص المصادر المنشورة على الإنترنت. يمكنك أيضاً <a href="#texts">قراءة النصوص والإشعارات دون اتصال</a> في أسفل الصفحة.
 <section><h2>نموذج ورقة للقراءة العربية</h2>
 <p dir="ltr">Waraqa v1 INT8<br>Copyright 2026 iEasyBooks / Waraqa Contributors</p>
-يعتمد النموذج على Ketab OCR. تشمل الحزمة قارئ السطر وأبجديته. يذكر الإشعار الأصلي نماذج مساعدة وبيانات تدريب لا توزّع مع هذا المثال. وفّر المشروع نسخة INT8، وأعدنا ترتيب بايتاتها وضغطها دون تغيير الأوزان.
-<p><a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0</a> · <a href="https://huggingface.co/ieasybooks-org/waraqa/raw/main/NOTICE">إشعار ورقة الأصلي</a> · <a href="https://huggingface.co/ieasybooks-org/waraqa">صفحة النموذج</a></p></section>
+يعتمد النموذج على Ketab OCR. تشمل الحزمة قارئ السطر وأبجديته وكاشف الأسطر. يذكر الإشعار الأصلي نماذج مساعدة وبيانات تدريب لا توزّع مع هذا المثال. وفّر المشروع نسخة INT8، وأعدنا ترتيب بايتاتها وضغطها دون تغيير الأوزان.
+<p><a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0</a> · <a href="https://huggingface.co/ieasybooks-org/waraqa/raw/main/NOTICE">إشعار ورقة الأصلي</a> · <a href="https://huggingface.co/ieasybooks-org/waraqa">صفحة النموذج</a></p><p>نستخدم <a href="https://huggingface.co/ieasybooks-org/waraqa/resolve/main/book/lines.onnx">نموذج اكتشاف الأسطر</a> من ورقة المبني على <a href="https://github.com/PaddlePaddle/PaddleOCR">PaddleOCR PP-OCRv5 Mobile Detector (DBNet)</a> بموجب Apache 2.0. كمّمنا أوزان طبقات الالتفاف لكل قناة إلى INT8. يستعيد المحرك الأوزان العشرية للحساب وتبقى التنشيطات بدقة عائمة. أعدنا تغليف الكاشف المعدّل باستخدام Gzip. نسخة التكميم هذه من إعداد مطوّر المثال وهي مستقلة عن الإصدار الأصلي. تجمع شيفرة المتصفح مناطق النص المتقاربة على السطر نفسه.</p></section>
 <section><h2>محرك التشغيل</h2><p dir="ltr">ONNX Runtime Web 1.23.2<br>Copyright (c) Microsoft Corporation</p>
 وزّعنا ملفي JavaScript كما نشرتهما Microsoft وضغطنا ملف WASM دون تعديل محتواه.
 <p><a href="https://raw.githubusercontent.com/microsoft/onnxruntime/v1.23.2/LICENSE">MIT</a> · <a href="https://raw.githubusercontent.com/microsoft/onnxruntime/v1.23.2/ThirdPartyNotices.txt">إشعارات الأطراف الثالثة</a> · <a href="https://github.com/microsoft/onnxruntime/tree/v1.23.2">مصدر المحرك</a></p>
@@ -7702,7 +7702,12 @@ Public License instead of this License.  But first, please read
 [^1]: الحديث صحيح. رواه أحمد وأبو داود والترمذي وابن ماجه. انظر “رفع المنار بطرق حديث من كتم علماً ألجمه الله بلجام من نار”.
 
 [^2]: مثلا يجوز أخذ أجل على نقل ثمار أرض موقوفة أو عصرها.
-</pre></details><details><summary><bdi>SOURCES</bdi></summary><pre dir="ltr">Waraqa v1 INT8 | Apache-2.0
+</pre></details><details><summary><bdi>SOURCES</bdi></summary><pre dir="ltr">Modified detector: lines-int8.onnx.gz | Apache-2.0 | ONNX Runtime 1.23.2 | opset 13
+Per-channel INT8 Conv weights with floating-point activations. Activation Q/DQ removed.
+Uncompressed modified model SHA-256 c580b14f8b34c6a5039d62d4a8cea1c0dfb7071afadff0f3f0772b235b2c7809
+Original Waraqa book/lines.onnx | Apache-2.0
+SHA-256 6e58ad7b36ebe196f8dfabc26bb5a47e2dde247d8aba0c084149a00ef67af85e
+Waraqa v1 INT8 | Apache-2.0
 https://huggingface.co/ieasybooks-org/waraqa/resolve/main/models/v1-int8.onnx
 Original model SHA-256 37acb6288f5d557b0dbf16cbd864baa7aedd6cd10e630fbf8f4f2b5ce5b9f8a6
 https://huggingface.co/ieasybooks-org/waraqa/raw/main/NOTICE
