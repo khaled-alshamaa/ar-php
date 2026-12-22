@@ -2024,21 +2024,45 @@ class Arabic
             return 0;
         }
 
-        $offset = ($y - 1420) * 12 + $m;
-        if (!isset($this->umAlqoura[$offset])) {
-            return 0;
+        $jd = gregoriantojd((int)$gM, (int)$gD, (int)$gY);
+
+        // The Um-Al-Qura month that holds this day is the tabular month or one of its neighbours.
+        foreach ([0, 1, -1] as $shift) {
+            $offset = ($y - 1420) * 12 + $m + $shift;
+            $start  = $this->arDateUmAlqouraStartJd($offset);
+            $next   = $this->arDateUmAlqouraStartJd($offset + 1);
+
+            if ($start === null || $next === null || $jd < $start || $jd >= $next) {
+                continue;
+            }
+
+            // date() rolls a day of 31 or 32 into the next month, and 0 or -1 into the previous one.
+            return ($jd - $start + 1) - $d + 30 * $shift;
         }
 
-        $calc = $time - $d * 3600 * 24;
+        return 0;
+    }
 
-        $uD = substr($this->umAlqoura[$offset], 0, 2);
-        $uM = substr($this->umAlqoura[$offset], 3, 2);
-        $uY = substr($this->umAlqoura[$offset], 6, 4);
+    /**
+     * Julian day of the first day of a month in the Um-Al-Qura table
+     *
+     * @param integer $offset Month index, counted from Muharram 1420 = 1
+     *
+     * @return integer|null Julian day, or null when the month is outside the table
+     */
+    private function arDateUmAlqouraStartJd($offset)
+    {
+        if ($offset < 1 || !isset($this->umAlqoura[$offset])) {
+            return null;
+        }
 
-        $real = mktime(0, 0, 0, (int)$uM, (int)$uD, (int)$uY);
-        $diff = (int)(($calc - $real) / (3600 * 24));
+        $parts = explode('/', trim((string)$this->umAlqoura[$offset]));
 
-        return $diff;
+        if (count($parts) !== 3) {
+            return null;
+        }
+
+        return gregoriantojd((int)$parts[1], (int)$parts[0], (int)$parts[2]);
     }
 
 
