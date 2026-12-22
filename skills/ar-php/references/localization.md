@@ -4,7 +4,7 @@ Use the initialized `ArPHP\I18N\Arabic` object. The setters below modify instanc
 
 ## Arabic glyphs
 
-`utf8Glyphs($text, $max_chars=50, $hindo=true, $forcertl=false)` shapes/reorders Arabic text for renderers that do not support Arabic joining and bidirectional layout. `max_chars` controls wrapping; it is not a pixel width. `hindo` converts digits to Arabic-Indic digits when enabled; `forcertl` forces RTL handling. Test mixed-script, numerals, punctuation, line breaks, fonts and diacritics with the actual renderer. Prefer native shaping for HTML (`lang="ar" dir="rtl"`), modern browsers and capable PDF renderers. Do not double shape or persist presentation forms as canonical text.
+`utf8Glyphs($text, $max_chars=50, $hindo=true, $forcertl=false)` shapes/reorders Arabic text for renderers that do not support Arabic joining and bidirectional layout. `max_chars` controls wrapping; an integer is a number of characters, not a pixel width. To wrap by the real width, pass a callable instead: it receives each candidate line as it will be printed and returns true if it fits (for example, measure it with `imagettfbbox()` or the PDF library's font metrics). `hindo` converts digits to Arabic-Indic digits when enabled; `forcertl` forces RTL handling. Test mixed-script, numerals, punctuation, line breaks, fonts and diacritics with the actual renderer. Prefer native shaping for HTML (`lang="ar" dir="rtl"`), modern browsers and capable PDF renderers. Do not double shape or persist presentation forms as canonical text.
 
 `addGlyphs($char, $hex, $prevLink=true, $nextLink=true)` extends the mapping; 16 hex digits specify isolated, final, initial and medial forms (e.g. `FEE9FEEAFEEBFEEC`). Use known characters and valid mapping data. Returns void.
 

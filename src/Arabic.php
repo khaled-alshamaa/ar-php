@@ -3268,10 +3268,15 @@ class Arabic
      * hexadecimals stream (take care of whole the document including English
      * sections as well as numbers and arcs etc...)
      *
-     * @param string  $text      Arabic string
-     * @param integer $max_chars Max Unicode code points per line. A base and its combining marks stay together
-     * @param boolean $hindo     If true use Hindo digits else use Arabic digits
-     * @param boolean $forcertl  If true forces RTL in the bidi algorithm
+     * @param string           $text      Arabic string
+     * @param integer|callable $max_chars Max Unicode code points per line. A base and its combining marks stay
+     *                                    together. You can also pass a callable that receives one line as it will
+     *                                    be printed (glyphs in visual order) and returns true if that line fits
+     *                                    your box, for example by measuring it with imagettfbbox() or your PDF
+     *                                    library's font metrics. Lines are then wrapped by their real width
+     *                                    instead of a fixed number of characters.
+     * @param boolean          $hindo     If true use Hindo digits else use Arabic digits
+     * @param boolean          $forcertl  If true forces RTL in the bidi algorithm
      *
      * @return string Arabic glyph joining in UTF-8 hexadecimals stream (take
      *                care of whole document including English sections as well
@@ -3281,9 +3286,14 @@ class Arabic
      */
     public function utf8Glyphs($text, $max_chars = 50, $hindo = true, $forcertl = false)
     {
-        $max_chars = (int)$max_chars;
-        if ($max_chars < 1) {
-            throw new \InvalidArgumentException('Line width must be at least one character.');
+        $fits = null;
+        if (!is_string($max_chars) && is_callable($max_chars)) {
+            $fits = $max_chars;
+        } else {
+            $max_chars = (int)$max_chars;
+            if ($max_chars < 1) {
+                throw new \InvalidArgumentException('Line width must be at least one character.');
+            }
         }
 
         $lines = [];
@@ -3300,6 +3310,13 @@ class Arabic
         $userLines = explode("\n", $text);
 
         foreach ($userLines as $line) {
+            if ($fits !== null) {
+                foreach ($this->arGlyphsWrapByWidth($line, $fits, $hindo, $forcertl) as $wrapped) {
+                    $lines[] = $wrapped;
+                }
+                continue;
+            }
+
             do {
                 if (mb_strlen($line) <= $max_chars) {
                     $lines[] = $line;
@@ -3407,6 +3424,86 @@ class Arabic
         }
 
         return $output;
+    }
+
+    /**
+     * Wrap one line of text by its printed width instead of its number of characters
+     *
+     * @param string   $line     One line of text (no line breaks)
+     * @param callable $fits     Receives a printed line and returns true if it fits
+     * @param boolean  $hindo    If true use Hindo digits else use Arabic digits
+     * @param boolean  $forcertl If true forces RTL in the bidi algorithm
+     *
+     * @return array<string> The wrapped lines, still in logical order
+     */
+    private function arGlyphsWrapByWidth($line, $fits, $hindo, $forcertl)
+    {
+        if ($line === '' || $this->arGlyphsFits($line, $fits, $hindo, $forcertl)) {
+            return [$line];
+        }
+
+        $lines   = [];
+        $current = '';
+
+        foreach (explode(' ', $line) as $word) {
+            $candidate = $current === '' ? $word : $current . ' ' . $word;
+
+            if ($this->arGlyphsFits($candidate, $fits, $hindo, $forcertl)) {
+                $current = $candidate;
+                continue;
+            }
+
+            if ($current !== '') {
+                $lines[] = $current;
+            }
+
+            $current = $word;
+
+            // A single word that is wider than the box is split between characters,
+            // keeping each base character together with its combining marks.
+            while (!$this->arGlyphsFits($current, $fits, $hindo, $forcertl)) {
+                preg_match_all('/\X/u', $current, $clusters);
+                $clusters = $clusters[0];
+
+                if (count($clusters) < 2) {
+                    break;
+                }
+
+                $head = $clusters[0];
+                for ($i = 1; $i < count($clusters); $i++) {
+                    $next = $head . $clusters[$i];
+                    if (!$this->arGlyphsFits($next, $fits, $hindo, $forcertl)) {
+                        break;
+                    }
+                    $head = $next;
+                }
+
+                $lines[] = $head;
+                $current = substr($current, strlen($head));
+            }
+        }
+
+        $lines[] = $current;
+
+        return $lines;
+    }
+
+    /**
+     * Check whether one line fits, using the caller's measuring function
+     *
+     * @param string   $line     One line of text (no line breaks)
+     * @param callable $fits     Receives a printed line and returns true if it fits
+     * @param boolean  $hindo    If true use Hindo digits else use Arabic digits
+     * @param boolean  $forcertl If true forces RTL in the bidi algorithm
+     *
+     * @return boolean
+     */
+    private function arGlyphsFits($line, $fits, $hindo, $forcertl)
+    {
+        // shape the line on its own, without wrapping, to see it as it will be printed
+        $printed = $this->utf8Glyphs($line, PHP_INT_MAX, $hindo, $forcertl);
+
+        return (bool)call_user_func($fits, $printed);
     }
 
     /**

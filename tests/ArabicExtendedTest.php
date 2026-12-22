@@ -321,6 +321,50 @@ final class ArabicExtendedTest extends TestCase
         $this->assertSame("ab\ncd", $this->arabic->utf8Glyphs('ab cd', 4, false));
     }
 
+    public function testGlyphJoiningCanWrapLinesByTheirPrintedWidth(): void
+    {
+        $upTo = function ($width) {
+            return function ($line) use ($width) {
+                return mb_strlen($line) <= $width;
+            };
+        };
+
+        $this->assertSame("ab cd\nef", $this->arabic->utf8Glyphs('ab cd ef', $upTo(5), false));
+
+        // A word wider than the box is split between characters.
+        $this->assertSame("abc\ndef\ng", $this->arabic->utf8Glyphs('abcdefg', $upTo(3), false));
+
+        // Explicit line breaks are kept.
+        $this->assertSame("ab\n\ncd", $this->arabic->utf8Glyphs("ab\n\ncd", $upTo(5), false));
+
+        // Wide letters take more room, so fewer of them fit on a line.
+        $weighted = function ($line) {
+            return mb_strlen($line) + 2 * substr_count($line, 'W') <= 6;
+        };
+        $this->assertSame("WW\nab cd", $this->arabic->utf8Glyphs('WW ab cd', $weighted, false));
+        $this->assertSame("WW ab\ncd", $this->arabic->utf8Glyphs('WW ab cd', 5, false));
+    }
+
+    public function testGlyphWidthCallbackReceivesTheLinesAsPrinted(): void
+    {
+        $seen = [];
+        $fits = function ($line) use (&$seen) {
+            $seen[] = $line;
+            return mb_strlen($line) <= 5;
+        };
+
+        $expected = $this->arabic->utf8Glyphs('بب بب', 50, true) . "\n" . $this->arabic->utf8Glyphs('بب 12', 50, true);
+        $this->assertSame($expected, $this->arabic->utf8Glyphs('بب بب بب 12', $fits, true));
+
+        // The callback measures joined glyphs in display order, with the requested digits.
+        $this->assertContains($this->arabic->utf8Glyphs('بب بب', 50, true), $seen);
+        $this->assertContains($this->arabic->utf8Glyphs('بب 12', 50, true), $seen);
+        $this->assertStringContainsString('١٢', end($seen));
+        foreach ($seen as $line) {
+            $this->assertStringNotContainsString('ب', $line);
+        }
+    }
+
     public function testKeyboardLayoutSwapsPreserveUnmappedCharacters(): void
     {
         $this->assertSame('gH🙂', $this->arabic->swapAf('لأ🙂'));
