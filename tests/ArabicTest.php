@@ -155,7 +155,7 @@ final class ArabicTest extends TestCase
         $correction = $Arabic->dateCorrection ($time);
         $date = $Arabic->date('l j F Y h:i:s A', $time, $correction);
 
-        $expected[] = 'الأحد 20 ذو القعدة 1438 08:29:10 مساءً';
+        $expected[] = 'الأحد 21 ذو القعدة 1438 08:29:10 مساءً';
         $actual[]   = $date;
 
         $expected[] = 'الأربعاء 29 شوال 1443';
@@ -165,6 +165,33 @@ final class ArabicTest extends TestCase
         $actual[]   = $Arabic->date('l j F Y', strtotime('2022-05-31'), 2);
 
         $this->assertEquals($expected, $actual);
+    }
+
+    public function testDateCorrectionFollowsUmAlquraAtAnyTimeOfDay(): void
+    {
+        date_default_timezone_set('Asia/Riyadh');
+
+        $Arabic = new \ArPHP\I18N\Arabic();
+
+        $cases = [
+            '2024-03-11 00:00:00' => '1-9-1445',   // first day of Ramadan, at midnight
+            '2024-03-11 18:30:00' => '1-9-1445',
+            '2024-04-10 00:00:00' => '1-10-1445',  // Eid al-Fitr
+            '2024-06-07 12:00:00' => '1-12-1445',  // Dhu al-Qi'dah 1445 has 29 days in Um-Al-Qura
+            '2024-06-16 00:00:00' => '10-12-1445', // Eid al-Adha
+            '2024-07-07 09:00:00' => '1-1-1446',   // new year
+        ];
+
+        $actual = [];
+
+        foreach ($cases as $gregorian => $hijri) {
+            $time = strtotime($gregorian);
+            $actual[$gregorian] = $Arabic->date('j-n-Y', $time, $Arabic->dateCorrection($time));
+        }
+
+        date_default_timezone_set('GMT');
+
+        $this->assertEquals($cases, $actual);
     }
 
     public function testDateOfHijriFormatInIslamicCalendarInEnglish(): void
@@ -179,7 +206,7 @@ final class ArabicTest extends TestCase
         $date = $Arabic->date('l j F Y h:i:s A', $time, $correction);
 
         $this->assertEquals(
-            "Sunday 20 Dhu al-Qi'dah 1438 08:29:10 PM",
+            "Sunday 21 Dhu al-Qi'dah 1438 08:29:10 PM",
             $date
         );
     }
