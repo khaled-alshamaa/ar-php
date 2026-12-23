@@ -1,5 +1,6 @@
 # ArPHP Library - Change Log
 
+<!--* Version [7.5.1](#whats-new-in-arphp-751-release-date-TBD) _(release date: TBD)_-->
 * Version [7.5.0](#whats-new-in-arphp-750-release-date-dec-18-2026) _(release date: Dec 18, 2026)_
 * Version [7.0.0](#whats-new-in-arphp-700-release-date-mar-7-2025) _(release date: Mar 7, 2025)_
 * Version [6.3.4](#whats-new-in-arphp-634-release-date-apr-5-2023) _(release date: Apr 5, 2023)_
@@ -35,6 +36,17 @@
 * Version [1.1.0](#whats-new-in-arphp-110-release-date-mar-10-2008) _(release date: Mar 10, 2008)_
 * Version [1.0.0](#whats-new-in-arphp-100-release-date-feb-24-2008) _(release date: Feb 24, 2008)_
 
+<!--
+## What's new in ArPHP 7.5.1 _(release date: TBD)_
+
+* Fixed grammatical gender and plural forms in `int2str()` when spelling out numbers involving thousands, millions, and billions. Thanks to [RdyhALzbydy](https://github.com/RdyhALzbydy) for [PR #96](https://github.com/khaled-alshamaa/ar-php/pull/96).
+
+* Fixed `dateCorrection()` to follow the Umm al-Qura calendar accurately at Hijri month boundaries and for timestamps at midnight. Thanks to [Omar-AAyman](https://github.com/Omar-AAyman) for [PR #98](https://github.com/khaled-alshamaa/ar-php/pull/98).
+
+* Added an experimental browser-based [Arabic OCR/TTS example](https://khaled-alshamaa.github.io/ar-php/ocr/) using Waraqa for single-line and full-page recognition, LibTashkeel for automatic diacritization, and Tiny-Voca for text-to-speech, all running locally through ONNX Runtime Web.
+
+[Top](#arphp-library---change-log)
+-->
 
 ## What's new in ArPHP 7.5.0 _(release date: Dec 18, 2026)_
 
