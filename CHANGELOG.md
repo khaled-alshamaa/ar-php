@@ -39,9 +39,13 @@
 <!--
 ## What's new in ArPHP 7.5.1 _(release date: TBD)_
 
+* Added `utf8GlyphsByWidth()` to wrap Arabic text based on its actual printed width, taking font and size into account, with support for GD and dompdf (fixes [#69](https://github.com/khaled-alshamaa/ar-php/issues/69)). Thanks to [jssrom](https://github.com/jssrom) for [PR #97](https://github.com/khaled-alshamaa/ar-php/pull/97).
+
 * Fixed grammatical gender and plural forms in `int2str()` when spelling out numbers involving thousands, millions, and billions. Thanks to [RdyhALzbydy](https://github.com/RdyhALzbydy) for [PR #96](https://github.com/khaled-alshamaa/ar-php/pull/96).
 
 * Fixed `dateCorrection()` to follow the Umm al-Qura calendar accurately at Hijri month boundaries and for timestamps at midnight. Thanks to [Omar-AAyman](https://github.com/Omar-AAyman) for [PR #98](https://github.com/khaled-alshamaa/ar-php/pull/98).
+
+* Fixed grammatical gender in `money2str()` for Egyptian and Sudanese pounds, corrected the dual form of the US dollar, and fixed the singular form of دقيقة in `arPlural()`. Thanks to [Omar-AAyman](https://github.com/Omar-AAyman) for [PR #99](https://github.com/khaled-alshamaa/ar-php/pull/99).
 
 * Added an experimental browser-based [Arabic OCR/TTS example](https://khaled-alshamaa.github.io/ar-php/ocr/) using Waraqa for single-line and full-page recognition, LibTashkeel for automatic diacritization, and Tiny-Voca for text-to-speech, all running locally through ONNX Runtime Web.
 
