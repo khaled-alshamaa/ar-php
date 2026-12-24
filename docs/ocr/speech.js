@@ -72,7 +72,7 @@ function wordPhones(word,first,final){
      if(!pr&&m.length===1){ps.push(v+'ː');continue}
    }
    const cn=c==='ة'?(final?null:'t'):CONS[c];if(!cn)continue;
-   ps.push(cn);if(m.includes('ّ'))ps.push(cn);if(m.includes('ٰ'))ps.push('aː');
+   ps.push(cn);if(m.includes('ّ'))ps.push(cn);if(m.includes('ٰ')){ps.push('aː');continue}
    const t=tan[m.match(/[ًٌٍ]/)?.[0]];
    let v=sv(m);
    if('أإ'.includes(c)&&!v&&!t&&!m.includes('ْ')&&!last&&!'اوي'.includes(bare[i+1]))v=c==='إ'?'i':'a';
