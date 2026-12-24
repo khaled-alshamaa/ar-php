@@ -17,35 +17,11 @@
 تخضع الأجزاء الأصلية من شيفرة التكامل، بما فيها الواجهة وتجهيز الصورة وإدارة الاستدلال، لاختيارك بين <a href="https://spdx.org/licenses/LGPL-3.0-or-later.html">LGPL الإصدار الثالث أو أحدث</a> و<a href="https://ojuba.org/waqf-2.0:%D8%B1%D8%AE%D8%B5%D8%A9_%D9%88%D9%82%D9%81_%D8%A7%D9%84%D8%B9%D8%A7%D9%85%D8%A9">رخصة وقف العامة ٢</a> وفق نهج Ar-PHP. يتضمن ترخيص LGPL أحكام <a href="https://spdx.org/licenses/GPL-3.0-only.html">GPL الإصدار الثالث</a>.
 <p>تظل مكونات الغير، بما فيها النموذج والأبجدية والمحرك، خاضعة لتراخيصها الأصلية المستقلة. لا يشملها خيار الترخيص المزدوج. لا تعني الإشارة إلى أصحابها اعتمادهم لهذا المثال.</p>
 </section><section><h2>التشكيل العربي</h2>
-<p><a href="https://github.com/mush42/libtashkeel/tree/9b91c2dbc3dc4085dc4f77a9e250e5dd095d7d0c">LibTashkeel</a> من Musharraf، مع نموذج Hareef وجداول الرموز المرفقة بالمشروع. أُعيد تنفيذ تجهيز المدخلات والتعامل مع الحركات في JavaScript، وضُغط النموذج دون تغيير أوزانه العشرية FP32.</p>
-<details><summary>LibTashkeel · MIT</summary><pre dir="ltr">MIT License
-
-Copyright (c) 2023 Musharraf
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the &quot;Software&quot;), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-</pre></details></section>
+<p><a href="https://github.com/ieasybooks/tashkeel-kitab">Tashkeel Kitab</a> من iEasyBooks مع <a href="https://github.com/harfbuzz/harfbuzzjs">HarfBuzz.js</a> لاستخراج الحركات بصيغة Unicode. يتضمن <a href="tashkeel-kitab.js.gz">ملف JavaScript المضغوط</a> إشعارات الترخيص الكاملة (MIT وSIL OFL 1.1 وترخيص HarfBuzz).</p></section>
 <section><h2>تحويل النص إلى كلام</h2>
 <p><a href="https://huggingface.co/oddadmix/tiny-voca-arabic-code-switching">Tiny-Voca Arabic Code-Switching</a> من oddadmix، مبني على معمارية <a href="https://github.com/n4ze3m/tiny-voca">Tiny-Voca</a> من Muhammed Nazeem. ينطبق نص Apache 2.0 المرفق على النموذج ومكوّناته الأصلية. الصوتان الاصطناعيان arcs_male وarcs_female بتردد ٢٤ كيلوهرتز.</p>
-<p>التعديلات في هذه الحزمة تشمل تكميم الأوزان الكبيرة إلى INT8، وضغط الملف، واقتباس قواعد النطق والنبر ومعالجة الأرقام في JavaScript، واستخدام LibTashkeel بدلاً من CATT. تحتفظ المكونات المقتبسة بتراخيصها الأصلية.</p>
-<details><summary>ملفات النموذجين والبصمات</summary><pre dir="ltr">LibTashkeel crates/core/data/ort/model.onnx
-SHA-256 52c40d42ca094ff9ff07a091d0a1eafd7baa5cf2388e60a9cc89bacd8e5e955f
-oddadmix/tiny-voca-arabic-code-switching onnx/model.onnx
+<p>التعديلات في هذه الحزمة تشمل تكميم الأوزان الكبيرة إلى INT8، وضغط الملف، واقتباس قواعد النطق والنبر ومعالجة الأرقام في JavaScript، واستخدام Tashkeel Kitab بدلاً من CATT. تحتفظ المكونات المقتبسة بتراخيصها الأصلية.</p>
+<details><summary>بصمات نموذج الصوت</summary><pre dir="ltr">oddadmix/tiny-voca-arabic-code-switching onnx/model.onnx
 Original SHA-256 2960677732a056f6d67dd583ec5d3debe450aee05f88f351cecb80c1e037fbae
 Weight-only INT8, uncompressed SHA-256 e24965f402bce6181a86490e6dbf1aab8c6b9d85e1abf86cbc7b30a7c5d9855e</pre></details></section><section><h2>نطق الكلمات الإنجليزية</h2>نستخدم قاموس Dizione المرفق بالنموذج والمشتق من CMUdict، مع قواعد JavaScript محلية ونطق مسبق لبعض المصطلحات. تُهجّى الكلمات المجهولة حرفياً. <a href="https://github.com/n4ze3m/dizione">Dizione</a> بموجب Apache 2.0. <details><summary>CMUdict</summary><pre dir="ltr">Copyright (C) 1993-2015 Carnegie Mellon University. All rights reserved.
 

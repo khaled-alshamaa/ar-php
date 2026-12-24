@@ -20,7 +20,7 @@ button,label{display:inline-block;cursor:pointer;border:0;border-radius:9px;back
 [role=status]:empty{display:none}
 </style>
 <main>
-<small dir="ltr">WARAQA · LibTashkeel · Tiny-Voca Code-Switching · ONNX Runtime Web · WASM</small>
+<small dir="ltr">WARAQA · Tashkeel Kitab · Tiny-Voca Code-Switching · ONNX Runtime Web · WASM</small>
 <h1>قراءة صفحة عربية والاستماع إليها</h1>
 اختر صورة واضحة لصفحة مستقيمة بعمود واحد، أو جرّب المثال أدناه.<p><select id="mode"><option value="page">صفحة كاملة</option><option value="line">سطر واحد</option></select></p>
 <div class="sheet"><canvas id="preview" width="820" height="96"></canvas><div id="boxes"></div></div>
@@ -45,7 +45,7 @@ button,label{display:inline-block;cursor:pointer;border:0;border-radius:9px;back
 <h2>القراءة الصوتية</h2>
 <div class="reading">
 <label for="speaker">صوت المتحدث</label>
-<select id="speaker"><option value="0">ذكوري</option><option value="1">أنثوي</option></select>
+<select id="speaker"><option value="1">أنثوي</option><option value="0">ذكوري</option></select>
 <button id="talk">استمع إلى النص</button>
 </div>
 <p id="info" role="status"></p>
@@ -57,7 +57,7 @@ button,label{display:inline-block;cursor:pointer;border:0;border-radius:9px;back
 </div></div>
 </section>
 </main>
-<footer>تُعالج الصورة على جهازك. تعمل نماذج ورقة وLibTashkeel وTiny-Voca محلياً عبر Microsoft ONNX Runtime Web 1.23.2.<br><a href="licenses.html" target="_blank" rel="noopener">التراخيص وحقوق المساهمين والمصادر</a></footer>
+<footer>تُعالج الصورة على جهازك. تعمل نماذج ورقة وTiny-Voca محلياً عبر Microsoft ONNX Runtime Web 1.23.2.<br><a href="licenses.html" target="_blank" rel="noopener">التراخيص وحقوق المساهمين والمصادر</a></footer>
 <script src="ort.wasm.min.js"></script>
 <script>
 const $=id=>document.getElementById(id), canvas=$('preview'), ctx=canvas.getContext('2d');
@@ -214,4 +214,5 @@ $('copy').onclick=async()=>{
   try{await navigator.clipboard.writeText($('out').value);say('نُسخ النص.')}
   catch{say('انسخ النص المحدّد يدوياً.')}
 };
-</script><script src="speech.js"></script></html>
+</script>
+<script src="speech.js"></script></html>
