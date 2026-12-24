@@ -195,6 +195,11 @@ final class ArabicExtendedTest extends TestCase
         ];
     }
 
+    public function testHundredMinutesKeepTheSpellingOfMinute(): void
+    {
+        $this->assertSame('%d دقيقة', $this->arabic->arPlural('دقيقة', 100));
+    }
+
     /** @dataProvider currencyAmounts */
     public function testMoneyPreservesSignAndCurrencyPrecision($amount, $currency, $language, $expected): void
     {
@@ -207,6 +212,12 @@ final class ArabicExtendedTest extends TestCase
             'Arabic negative whole amount' => [-2, 'KWD', 'ar', 'سالب ديناران'],
             'English fractional dinar, case-insensitive codes' => [-0.125, 'kwd', 'EN', '-125 Fils'],
             'Arabic fractional dinar' => [-0.125, 'KWD', 'ar', 'سالب مئة وخمسة وعشرون فلسا'],
+            'Egyptian pounds, three to ten' => [5, 'EGP', 'ar', 'خمسة جنيهات'],
+            'Egyptian pounds, eleven' => [11, 'EGP', 'ar', 'أحد عشر جنيها'],
+            'Egyptian pounds and piastres' => [1234.56, 'EGP', 'ar', 'ألف ومئتان وأربعة وثلاثون جنيها وستة وخمسون قرشا'],
+            'Sudanese pounds' => [3, 'SDG', 'ar', 'ثلاثة جنيهات'],
+            'two dollars' => [2, 'USD', 'ar', 'دولاران'],
+            'two dollars and two cents' => [2.02, 'USD', 'ar', 'دولاران وسنتان'],
         ];
     }
 
