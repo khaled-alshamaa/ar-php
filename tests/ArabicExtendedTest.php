@@ -332,6 +332,107 @@ final class ArabicExtendedTest extends TestCase
         $this->assertSame("ab\ncd", $this->arabic->utf8Glyphs('ab cd', 4, false));
     }
 
+    public function testGlyphJoiningCanWrapLinesByTheirPrintedWidth(): void
+    {
+        // Stands in for dompdf's font metrics: every character is one unit wide, a 'W' three.
+        $metrics = $this->fakeFontMetrics();
+        $options = ['metrics' => $metrics, 'font' => 'any', 'size' => 1];
+
+        $this->assertSame("ab cd\nef", $this->arabic->utf8GlyphsByWidth('ab cd ef', 5, 'dompdf', $options, false));
+
+        // A word wider than the box is split between characters.
+        $this->assertSame("abc\ndef\ng", $this->arabic->utf8GlyphsByWidth('abcdefg', 3, 'dompdf', $options, false));
+
+        // Explicit line breaks are kept.
+        $this->assertSame("ab\n\ncd", $this->arabic->utf8GlyphsByWidth("ab\n\ncd", 5, 'dompdf', $options, false));
+
+        // Wide letters take more room, so fewer of them fit on a line.
+        $this->assertSame("WW\nab cd", $this->arabic->utf8GlyphsByWidth('WW ab cd', 6, 'dompdf', $options, false));
+        $this->assertSame("WW ab\ncd", $this->arabic->utf8Glyphs('WW ab cd', 5, false));
+    }
+
+    public function testGlyphWidthIsMeasuredOnTheLinesAsPrinted(): void
+    {
+        $metrics = $this->fakeFontMetrics();
+        $options = ['metrics' => $metrics, 'font' => 'any', 'size' => 1];
+
+        $expected = $this->arabic->utf8Glyphs("بب بب\nبب 12", 50, true);
+        $this->assertSame($expected, $this->arabic->utf8GlyphsByWidth('بب بب بب 12', 5, 'dompdf', $options, true));
+
+        // Ar-PHP measures joined glyphs in display order, with the requested digits.
+        $this->assertContains($this->arabic->utf8Glyphs('بب بب', 50, true), $metrics->seen);
+        $this->assertContains($this->arabic->utf8Glyphs('بب 12', 50, true), $metrics->seen);
+        foreach ($metrics->seen as $line) {
+            $this->assertStringNotContainsString('ب', $line);
+            $this->assertStringNotContainsString('1', $line);
+        }
+    }
+
+    public function testGlyphWidthCanBeMeasuredWithGd(): void
+    {
+        if (!function_exists('imagettfbbox')) {
+            $this->markTestSkipped('GD with FreeType support is not available.');
+        }
+
+        // One of the sentences from issue #69
+        $text    = 'يوجد ملفات ناقصه من ملف قم بأكمال الملفات ثم قم بإعاده الفحص مره أخري ولا تنسي ان تتصل بي لتخبرني';
+        $options = ['font' => __DIR__ . '/../examples/fonts/Amiri-Regular.ttf', 'size' => 20];
+
+        $lines = explode("\n", $this->arabic->utf8GlyphsByWidth($text, 300, 'gd', $options));
+
+        $this->assertGreaterThan(1, count($lines));
+        foreach ($lines as $line) {
+            $box = imagettfbbox(20, 0, $options['font'], $line);
+            $x   = [$box[0], $box[2], $box[4], $box[6]];
+            $this->assertLessThanOrEqual(300, max($x) - min($x));
+        }
+
+        $this->expectException(\RuntimeException::class);
+        $this->arabic->utf8GlyphsByWidth($text, 300, 'gd', ['font' => __DIR__ . '/no-such-font.ttf', 'size' => 20]);
+    }
+
+    public function testGlyphWidthRejectsUnsupportedRenderers(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->arabic->utf8GlyphsByWidth('ab', 10, 'tcpdf', ['font' => 'any', 'size' => 10]);
+    }
+
+    public function testGlyphWidthRejectsMissingOptionsAndBadWidths(): void
+    {
+        $options = ['metrics' => $this->fakeFontMetrics(), 'font' => 'any', 'size' => 1];
+
+        $cases = [
+            [0, $options],
+            [-5, $options],
+            [10, ['font' => 'any', 'size' => 1]],
+            [10, ['metrics' => 'not metrics', 'font' => 'any', 'size' => 1]],
+            [10, ['metrics' => $options['metrics'], 'font' => 'any', 'size' => 0]],
+        ];
+
+        foreach ($cases as $case) {
+            try {
+                $this->arabic->utf8GlyphsByWidth('ab', $case[0], 'dompdf', $case[1]);
+                $this->fail('An InvalidArgumentException was expected.');
+            } catch (\InvalidArgumentException $e) {
+                $this->assertNotSame('', $e->getMessage());
+            }
+        }
+    }
+
+    private function fakeFontMetrics()
+    {
+        return new class {
+            public $seen = [];
+
+            public function getTextWidth($text, $font, $size)
+            {
+                $this->seen[] = $text;
+
+                return (mb_strlen($text) + 2 * substr_count($text, 'W')) * $size;
+            }
+        };
+    }
+
     public function testKeyboardLayoutSwapsPreserveUnmappedCharacters(): void
     {
         $this->assertSame('gH🙂', $this->arabic->swapAf('لأ🙂'));

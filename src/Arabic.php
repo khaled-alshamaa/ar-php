@@ -3434,6 +3434,219 @@ class Arabic
     }
 
     /**
+     * Convert Arabic string into glyph joining in UTF-8 hexadecimals stream, like
+     * utf8Glyphs(), but wrap the lines by their printed width instead of a fixed
+     * number of characters. Ar-PHP measures each line itself with the named
+     * rendering engine, so a line never gets wider than your box.
+     *
+     * Supported engines and their options:
+     * - 'gd':     'font' => path of a TrueType font file, 'size' => font size in points
+     *             ($width is in pixels, as imagettfbbox() measures)
+     * - 'dompdf': 'metrics' => $dompdf->getFontMetrics(), 'font' => $metrics->getFont(...),
+     *             'size' => font size ($width is in points)
+     *
+     * @param string  $text     Arabic string
+     * @param float   $width    Max line width, in the units of the rendering engine
+     * @param string  $renderer Rendering engine used to measure the text: 'gd' or 'dompdf'
+     * @param array   $options  Settings of the rendering engine (see above)
+     * @param boolean $hindo    If true use Hindo digits else use Arabic digits
+     * @param boolean $forcertl If true forces RTL in the bidi algorithm
+     *
+     * @return string Arabic glyph joining in UTF-8 hexadecimals stream, one printed
+     *                line per line of output
+     * @throws \InvalidArgumentException If $width is not above zero, the engine is
+     *                                   not supported or one of its options is missing
+     * @throws \RuntimeException If the engine cannot measure the text
+     */
+    public function utf8GlyphsByWidth($text, $width, $renderer, $options = [], $hindo = true, $forcertl = false)
+    {
+        if (!is_numeric($width) || $width <= 0) {
+            throw new \InvalidArgumentException('Line width must be greater than zero.');
+        }
+
+        $this->arGlyphsCheckRenderer($renderer, $options);
+
+        $lines = [];
+
+        foreach (explode("\n", $text) as $line) {
+            foreach ($this->arGlyphsWrapByWidth($line, $width, $renderer, $options, $hindo, $forcertl) as $wrapped) {
+                $lines[] = $wrapped;
+            }
+        }
+
+        // every line already fits, so shape them all without any further wrapping
+        return $this->utf8Glyphs(implode("\n", $lines), PHP_INT_MAX, $hindo, $forcertl);
+    }
+
+    /**
+     * Wrap one line of text by its printed width
+     *
+     * @param string  $line     One line of text (no line breaks)
+     * @param float   $width    Max line width, in the units of the rendering engine
+     * @param string  $renderer Rendering engine used to measure the text
+     * @param array   $options  Settings of the rendering engine
+     * @param boolean $hindo    If true use Hindo digits else use Arabic digits
+     * @param boolean $forcertl If true forces RTL in the bidi algorithm
+     *
+     * @return array<string> The wrapped lines, still in logical order
+     */
+    private function arGlyphsWrapByWidth($line, $width, $renderer, array $options, $hindo, $forcertl)
+    {
+        if ($line === '' || $this->arGlyphsFits($line, $width, $renderer, $options, $hindo, $forcertl)) {
+            return [$line];
+        }
+
+        $lines   = [];
+        $current = '';
+
+        foreach (explode(' ', $line) as $word) {
+            $candidate = $current === '' ? $word : $current . ' ' . $word;
+
+            if ($this->arGlyphsFits($candidate, $width, $renderer, $options, $hindo, $forcertl)) {
+                $current = $candidate;
+                continue;
+            }
+
+            if ($current !== '') {
+                $lines[] = $current;
+            }
+
+            $current = $word;
+
+            // A single word that is wider than the box is split between characters,
+            // keeping each base character together with its combining marks.
+            while (!$this->arGlyphsFits($current, $width, $renderer, $options, $hindo, $forcertl)) {
+                preg_match_all('/\X/u', $current, $clusters);
+                $clusters = $clusters[0];
+
+                if (count($clusters) < 2) {
+                    break;
+                }
+
+                $head = $clusters[0];
+                for ($i = 1; $i < count($clusters); $i++) {
+                    $next = $head . $clusters[$i];
+                    if (!$this->arGlyphsFits($next, $width, $renderer, $options, $hindo, $forcertl)) {
+                        break;
+                    }
+                    $head = $next;
+                }
+
+                $lines[] = $head;
+                $current = substr($current, strlen($head));
+            }
+        }
+
+        $lines[] = $current;
+
+        return $lines;
+    }
+
+    /**
+     * Check whether one line fits in the given width once it is printed
+     *
+     * @param string  $line     One line of text (no line breaks)
+     * @param float   $width    Max line width, in the units of the rendering engine
+     * @param string  $renderer Rendering engine used to measure the text
+     * @param array   $options  Settings of the rendering engine
+     * @param boolean $hindo    If true use Hindo digits else use Arabic digits
+     * @param boolean $forcertl If true forces RTL in the bidi algorithm
+     *
+     * @return boolean
+     */
+    private function arGlyphsFits($line, $width, $renderer, array $options, $hindo, $forcertl)
+    {
+        // shape the line on its own, without wrapping, to measure it as it will be printed
+        $printed = $this->utf8Glyphs($line, PHP_INT_MAX, $hindo, $forcertl);
+
+        return $this->arGlyphsWidth($printed, $renderer, $options) <= $width;
+    }
+
+    /**
+     * Check that a rendering engine is supported and has the options it needs
+     *
+     * @param string $renderer Rendering engine
+     * @param array  $options  Settings of the rendering engine
+     *
+     * @return void
+     * @throws \InvalidArgumentException If the engine is not supported or an option is missing
+     * @throws \RuntimeException If the engine is not available
+     */
+    private function arGlyphsCheckRenderer($renderer, $options)
+    {
+        $required = [
+            'gd'     => ['font', 'size'],
+            'dompdf' => ['metrics', 'font', 'size'],
+        ];
+
+        if (!is_string($renderer) || !isset($required[$renderer])) {
+            throw new \InvalidArgumentException('Unsupported rendering engine.');
+        }
+
+        if (!is_array($options)) {
+            throw new \InvalidArgumentException('Rendering engine options must be an array.');
+        }
+
+        foreach ($required[$renderer] as $key) {
+            if (!isset($options[$key])) {
+                throw new \InvalidArgumentException("The '$renderer' rendering engine needs the '$key' option.");
+            }
+        }
+
+        if (!is_numeric($options['size']) || $options['size'] <= 0) {
+            throw new \InvalidArgumentException('Font size must be greater than zero.');
+        }
+
+        if ($renderer === 'gd' && !function_exists('imagettfbbox')) {
+            throw new \RuntimeException('Measuring with GD needs the GD extension with FreeType support.');
+        }
+
+        $metrics = $renderer === 'dompdf' ? $options['metrics'] : null;
+        if ($renderer === 'dompdf' && !(is_object($metrics) && method_exists($metrics, 'getTextWidth'))) {
+            throw new \InvalidArgumentException("The 'metrics' option must be the font metrics of dompdf.");
+        }
+    }
+
+    /**
+     * Measure text width using a supported rendering engine
+     *
+     * @param string $text     Text in visual order
+     * @param string $renderer Rendering engine
+     * @param array  $options  Renderer-specific settings
+     *
+     * @return float Text width
+     * @throws \InvalidArgumentException If the engine is not supported
+     * @throws \RuntimeException If the engine cannot measure the text
+     */
+    private function arGlyphsWidth($text, $renderer, array $options)
+    {
+        if ($text === '') {
+            return 0;
+        }
+
+        switch ($renderer) {
+            case 'gd':
+                $box = @imagettfbbox($options['size'], 0, $options['font'], $text);
+                if ($box === false) {
+                    throw new \RuntimeException('Unable to measure text.');
+                }
+
+                $x = [$box[0], $box[2], $box[4], $box[6]];
+
+                return max($x) - min($x);
+            case 'dompdf':
+                $width = $options['metrics']->getTextWidth($text, $options['font'], $options['size']);
+                if (!is_numeric($width)) {
+                    throw new \RuntimeException('Unable to measure text.');
+                }
+
+                return (float)$width;
+            default:
+                throw new \InvalidArgumentException('Unsupported rendering engine.');
+        }
+    }
+
+    /**
      * Decode all HTML entities (including numerical ones) to regular UTF-8 bytes.
      * Double-escaped entities will only be decoded once
      * ("&amp;lt;" becomes "&lt;", not "<").
