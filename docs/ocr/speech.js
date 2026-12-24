@@ -187,6 +187,9 @@ function resetVoice(all=true){
 }
 $('out').oninput=()=>resetVoice();
 dia.oninput=()=>resetVoice(false);
+dia.addEventListener('input', () => {
+ if(dia.value) loadKitab().catch(error => console.warn('Using the default display font',error));
+}, {once:true});
 
 const tick=async()=>{await new Promise(r=>setTimeout(r,15));if(cancelled)throw Error('توقّف التوليد.')};
 let kitabReady;
