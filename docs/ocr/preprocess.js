@@ -65,7 +65,7 @@ function inspectImage(im) {
   return { w, h, lum, invert };
 }
 // Use local brightness as the paper level. Sliding sums avoid a full integral image.
-function lightInkPage(im) {
+function enhanceContrast(im, lightInk) {
   const { width: w, height: h } = im;
   const layer = document.createElement('canvas');
   layer.width = w;
@@ -79,7 +79,9 @@ function lightInkPage(im) {
   const r = Math.min(64, Math.max(10, Math.round(Math.max(w, h) / 75)));
   for (let i = 0; i < gray.length; i++) {
     const k = 4 * i;
-    gray[i] = (54 * d[k] + 183 * d[k + 1] + 19 * d[k + 2]) >> 8;
+    const luminance = (54 * d[k] + 183 * d[k + 1] + 19 * d[k + 2]) >> 8;
+    // Both polarities now use the same local contrast calculation.
+    gray[i] = lightInk ? luminance : 255 - luminance;
   }
   for (let y = -r; y < h; y++) {
     for (let x = 0; x < w; x++) {
@@ -174,7 +176,6 @@ function renderImage() {
     tilt = estimateTilt(data);
     analyzed = true;
   }
-  const invert = enabled && negative;
   const deg = enabled ? tilt : 0;
   const a = (-deg * Math.PI) / 180,
     c = Math.abs(Math.cos(a)),
@@ -184,11 +185,13 @@ function renderImage() {
   ctx.save();
   ctx.translate(canvas.width / 2, canvas.height / 2);
   ctx.rotate(a);
-  const source = invert ? lightInkPage(original) : original;
+  const source = enabled ? enhanceContrast(original, negative) : original;
   ctx.drawImage(source, -w / 2, -h / 2);
   ctx.restore();
-  if (invert) source.width = source.height = 0;
-  $('polarity').textContent = invert ? 'حُوّل النص الفاتح إلى نص داكن على خلفية فاتحة.' : '';
+  if (enabled) source.width = source.height = 0;
+  $('polarity').textContent = !enabled ? '' : negative
+    ? 'حُوّل النص الفاتح إلى نص داكن على خلفية فاتحة.'
+    : 'تم تحسين تباين النص مع الخلفية.';
 }
 $('preprocess').onchange = renderImage;
 $('camera').onchange = $('file').onchange = async (e) => {
