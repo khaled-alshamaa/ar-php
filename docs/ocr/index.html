@@ -29,7 +29,7 @@ button,label{display:inline-block;cursor:pointer;border:0;border-radius:9px;back
 اختر صورة واضحة لصفحة بعمود واحد، أو جرّب المثال أدناه.<p><select id="mode"><option value="page">صفحة كاملة</option><option value="line">سطر واحد</option></select></p>
 <div id="corrections" hidden>
 <label><input type="checkbox" id="preprocess" checked> المعالجة المسبقة</label>
-<small style="display:block">تصحيح اتجاه النص وميله وعكس الألوان عند الحاجة. ألغِ التحديد لاستخدام الصورة الأصلية.</small>
+<small style="display:block">تصحيح اتجاه النص وميله وتحسين تباين النص الفاتح. ألغِ التحديد لاستخدام الصورة الأصلية.</small><small id="polarity" style="display:block"></small>
 </div>
 <div class="sheet"><canvas id="preview" width="820" height="96"></canvas><div id="boxes"></div></div>
 <label>اختيار صورة<input hidden id="file" type="file" accept="image/png,image/jpeg,image/webp"></label>
@@ -122,7 +122,61 @@ function inspectImage(im){
     if(v<112)dark++;
     if(v>150)light++;
   }
-  return {w,h,lum,invert:dark>lum.length*.55 && light>lum.length*.001};
+  // Narrow strokes contrast with their surroundings on BOTH sides.
+  // Ignore broad bands, page borders and shadows. Cap votes per tile.
+  const votes=new Int32Array(64);
+  for(const r of [2,4,7]){
+    for(let y=r;y<h-r;y+=2)for(let x=r;x<w-r;x+=2){
+      const i=y*w+x,v=lum[i],j=(y*8/h|0)*8+(x*8/w|0);
+      const high=Math.max(v-Math.max(lum[i-r],lum[i+r]),v-Math.max(lum[i-r*w],lum[i+r*w]));
+      const low=Math.max(Math.min(lum[i-r],lum[i+r])-v,Math.min(lum[i-r*w],lum[i+r*w])-v);
+      if(high>24 && high>low+8)votes[j]+=high;
+      if(low>24 && low>high+8)votes[j]-=low;
+    }
+  }
+  let whiteInk=0,blackInk=0;
+  for(const v of votes){
+    if(v>120)whiteInk+=Math.min(v,3000);
+    if(v< -120)blackInk+=Math.min(-v,3000);
+  }
+  const invert=whiteInk+blackInk>600 ? whiteInk>1.3*blackInk :
+    dark>lum.length*.55 && light>lum.length*.001;
+  return {w,h,lum,invert};
+}
+// Use local brightness as the paper level. Sliding sums avoid a full integral image.
+function lightInkPage(im){
+  const {width:w,height:h}=im;
+  const layer=document.createElement('canvas');
+  layer.width=w;layer.height=h;
+  const g=layer.getContext('2d',{willReadFrequently:true});
+  g.drawImage(im,0,0);
+  const img=g.getImageData(0,0,w,h),d=img.data;
+  const gray=new Uint8Array(w*h),cols=new Float64Array(w);
+  const r=Math.min(64,Math.max(10,Math.round(Math.max(w,h)/75)));
+  for(let i=0;i<gray.length;i++){
+    const k=4*i;
+    gray[i]=(54*d[k]+183*d[k+1]+19*d[k+2])>>8;
+  }
+  for(let y=-r;y<h;y++){
+    for(let x=0;x<w;x++){
+      if(y+r<h)cols[x]+=gray[(y+r)*w+x];
+      if(y>r)cols[x]-=gray[(y-r-1)*w+x];
+    }
+    if(y<0)continue;
+    const rows=Math.min(h-1,y+r)-Math.max(0,y-r)+1;
+    let sum=0;
+    for(let x=-r;x<w;x++){
+      if(x+r<w)sum+=cols[x+r];
+      if(x>r)sum-=cols[x-r-1];
+      if(x<0)continue;
+      const avg=sum/(rows*(Math.min(w-1,x+r)-Math.max(0,x-r)+1));
+      const i=y*w+x;
+      const ink=(gray[i]-avg-7)*Math.min(4,300/Math.max(60,235-avg));
+      d[4*i]=d[4*i+1]=d[4*i+2]=255-ink;
+    }
+  }
+  g.putImageData(img,0,0);
+  return layer;
 }
 let negative=false,analyzed=false,oriented=false;
 function estimateTilt({w,h,lum,invert}){
@@ -207,22 +261,11 @@ function renderImage(){
   clear(Math.ceil(w*c+h*s-1e-7),Math.ceil(w*s+h*c-1e-7));
   ctx.save();
   ctx.translate(canvas.width/2,canvas.height/2);ctx.rotate(a);
-  const nativeFilter=invert && 'filter' in ctx;
-  if(nativeFilter)ctx.filter='invert(100%)';
-  ctx.drawImage(original,-w/2,-h/2);
+  const source=invert?lightInkPage(original):original;
+  ctx.drawImage(source,-w/2,-h/2);
   ctx.restore();
-  if(invert&&!nativeFilter){
-    // Keep the added margins white when Canvas filters are unavailable.
-    const layer=document.createElement('canvas');
-    layer.width=w;layer.height=h;
-    const g=layer.getContext('2d');g.drawImage(original,0,0);
-    const img=g.getImageData(0,0,w,h),d=img.data;
-    for(let i=0;i<d.length;i+=4)for(let j=i;j<i+3;j++)d[j]=255-d[j];
-    g.putImageData(img,0,0);
-    ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);
-    ctx.save();ctx.translate(canvas.width/2,canvas.height/2);ctx.rotate(a);
-    ctx.drawImage(layer,-w/2,-h/2);ctx.restore();
-  }
+  if(invert)source.width=source.height=0;
+  $('polarity').textContent=invert?'حُوّل النص الفاتح إلى نص داكن على خلفية فاتحة.':'';
 }
 $('preprocess').onchange=renderImage;
 $('camera').onchange=$('file').onchange=async e=>{
