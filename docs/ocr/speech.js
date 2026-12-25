@@ -39,10 +39,23 @@ function segments(text,max){
 // Arabic pronunciation rules and syllable stress adapted from tiny-voca-arabic.
 const shortV={'َ':'a','ُ':'u','ِ':'i'},tan={'ً':'a','ٌ':'u','ٍ':'i'};
 const vowel=p=>['a','i','u','ɑ','aː','iː','uː','ɑː'].includes(p);
-function wordPhones(word,first,final){
+function wordPhones(word,first,atBoundary,caseEnding){
+ // Keep the written ending even at a pause when full vocalization is requested.
+ const marks=word.match(/[ً-ْٰ]+$/u)?.[0]||'';
+ const ending=marks.match(/[ً-ِْ]/u)?.[0];
+ const final=atBoundary && !caseEnding;
+ // Fathatan may be written on either side of the supporting alif.
+ if(caseEnding)word=word.replace(/اً$/u,'ًا');
  const bare=word.replace(/[ً-ْٰ]/g,'');
  if(LEXICON[bare]){
    const ps=LEXICON[bare].match(/dʒ|[dstðl]ˤ|[a-zʔʕħθðʃɣχ]ː?/gu);
+   // Dictionary pronunciations supply the stem, but the user's final mark wins.
+   if(caseEnding && ending && !/[اى]$/.test(bare)){
+     if(bare.endsWith('ة'))ps.push('t');
+     else if(vowel(ps.at(-1)) && !ps.at(-1).endsWith('ː'))ps.pop();
+     if(tan[ending])ps.push(tan[ending],'n');
+     else if(shortV[ending])ps.push(shortV[ending]);
+   }
    return {bare,wasl:bare.startsWith('ال'),ps:bare.startsWith('ال')&&!first?ps.slice(2):ps};
  }
  const ls=word.match(/[ء-غف-يٱ][ً-ْٰ]*/gu)||[],ps=[];
@@ -61,6 +74,7 @@ function wordPhones(word,first,final){
  for(;i<ls.length;i++){
    const m=ls[i],c=m[0],last=i===ls.length-1,pr=ps.at(-1);
    if(c==='ا'||c==='ى'){
+     if(caseEnding&&last&&ls[i-1]?.includes('ً'))continue;
      if(pr==='a'||c==='ى'&&pr==='i')ps[ps.length-1]=pr+'ː';
      else if(!(c==='ا'&&(last&&bare[i-1]==='و'||ls[i-1]?.includes('ً'))))ps.push('aː');
      continue;
@@ -95,8 +109,8 @@ function englishWords(token){
  if(/^[0-9]+$/.test(token)&&special[+token])return special[+token];
  return [...x].flatMap(c=>special['@'+c]||[]);
 }
-function phonemes(text){
- if(!/[A-Za-z]/.test(text))return arabicPhones(text);
+function phonemes(text,caseEnding=false){
+ if(!/[A-Za-z]/.test(text))return arabicPhones(text,caseEnding);
  const ids=[1],stress=[0];
  function add(k,v=0){ids.push(k);stress.push(v)}
  function space(){if(ids.at(-1)>=12)add(3)}
@@ -105,7 +119,7 @@ function phonemes(text){
   let ar=[];
   function flush(){
    if(!ar.length)return;
-   const a=arabicPhones(ar.join(' '));ar=[];
+   const a=arabicPhones(ar.join(' '),caseEnding);ar=[];
    if(a.ids.length<3)return;
    space();for(let j=1;j<a.ids.length-1;j++)add(a.ids[j],a.stress[j]);
   }
@@ -138,12 +152,12 @@ function phonemes(text){
  add(2);return {ids,stress};
 }
 
-function arabicPhones(text){
+function arabicPhones(text,caseEnding){
  const ids=[1],stress=[0];
  function add(p,s=0){const id=symbols.indexOf(p);if(id<0)throw Error('رمز صوتي غير مدعوم '+p);ids.push(id);stress.push(s)}
  for(const match of text.matchAll(/([^،,.؟?!:;؛…]+)([،,.؟?!:;؛…]*)/gu)){
    const words=match[1].trim().split(/\s+/).filter(Boolean);
-   const parts=words.map((x,j)=>wordPhones(x,j===0,j===words.length-1));
+   const parts=words.map((x,j)=>wordPhones(x,j===0,j===words.length-1,caseEnding));
    for(let j=1;j<parts.length;j++){
      const {ps,bare}=parts[j-1],last=ps.at(-1);
      if(parts[j].wasl&&last){
@@ -178,15 +192,30 @@ function wav(a){
  return new Blob([buf],{type:'audio/wav'});
 }
 const player=$('player'),info=$('info'),dia=$('dia');
-let cancelled=false;
+let cancelled=false, manuallyEdited=false;
 function resetVoice(all=true){
  player.pause();if(player.src)URL.revokeObjectURL(player.src);
  $('recording').hidden=true;$('save').removeAttribute('href');$('duration').textContent='';
  player.removeAttribute('src');player.load();$('talk').textContent='استمع إلى النص';$('formInfo').textContent='';info.textContent='';
- if(all)dia.value='';
+ if(all){dia.value='';manuallyEdited=false}
 }
 $('out').oninput=()=>resetVoice();
-dia.oninput=()=>resetVoice(false);
+dia.oninput=()=>{
+ manuallyEdited=!!dia.value.trim();
+ resetVoice(false);
+};
+$('caseEnding').onchange=()=>{
+ resetVoice(false);
+ if(!$('out').value.trim()){
+  $('formInfo').textContent='استخرج النص أو الصقه في الحقل الأول، ثم اضغط «تشكيل النص».';
+  return;
+ }
+ if(manuallyEdited){
+  $('formInfo').textContent='احتفظنا بتعديلاتك للنطق. اضغط «تشكيل النص» لاستبدالها بتشكيل جديد وفق الخيار المحدد.';
+  return;
+ }
+ speak(false);
+};
 dia.addEventListener('input', () => {
  if(dia.value) loadKitab().catch(error => console.warn('Using the default display font',error));
 }, {once:true});
@@ -221,6 +250,7 @@ async function speak(play){
  controls.forEach(el=>el.disabled=true);
  cancelled=false;resetVoice(!play);
  const info=$(play?'info':'formInfo');
+ const caseEnding=$('caseEnding').checked;
  if(play){$('talk').disabled=false;$('talk').textContent='إيقاف التوليد';}
  try{
   if(!dia.value.trim()){
@@ -229,16 +259,21 @@ async function speak(play){
    info.textContent='جارٍ تشكيل النص…';
    await tick();
    const ar=await loadKitab();
-   dia.value=ar.tashkeel(text,{caseEnding:false});
+   dia.value=ar.tashkeel(text,{caseEnding});
   }
-  if(!play){info.textContent='اكتمل التشكيل. يمكنك مراجعة الحركات قبل الاستماع.';return}
+  if(!play){
+   info.textContent=$('caseEnding').checked
+     ? 'اكتمل التشكيل مع حركات أواخر الكلمات.'
+     : 'اكتمل التشكيل دون حركات أواخر الكلمات.';
+   return;
+  }
   const sentences=segments(normalizeText(dia.value),125);
   if(!sentences.length)throw Error('لا يوجد نص عربي للنطق.');
   info.textContent='تحميل نموذج الصوت…';await tick();await wasmReady();tts??=await session('voice');if(sentences.some(s=>/[a-zA-Z]/.test(s)))await loadEnglish();
   const blocks=[];let total=0;
   for(let i=0;i<sentences.length;i++){const s=sentences[i];
    info.textContent='توليد الصوت للمقطع '+(i+1)+' من '+sentences.length;await tick();
-   const {ids,stress}=phonemes(s);
+   const {ids,stress}=phonemes(s,caseEnding);
    if(ids.length>480&&s.includes(' ')){
      const at=s.lastIndexOf(' ',Math.ceil(s.length/2))>0?s.lastIndexOf(' ',Math.ceil(s.length/2)):s.indexOf(' ');
      sentences.splice(i,1,s.slice(0,at),s.slice(at+1));i--;continue;

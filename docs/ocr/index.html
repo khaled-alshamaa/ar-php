@@ -157,43 +157,70 @@ Detector adapted from Waraqa book/lines.onnx: Per-channel INT8 Conv weights with
       max-width: 15.435em;
       margin-inline: auto;
     }
+    .tool-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px 12px;
+      margin-bottom: 8px;
+    }
+    .tool-heading h2 { margin: 0; }
+    .tool-heading a { font-size: 14px; text-underline-offset: 4px; }
+    .endings { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+    .endings label { margin: 0; padding: 0; background: none; }
+    .endings input { accent-color: #07695f; vertical-align: middle; }
+    .endings span { color: #507173; font-size: 15px; }
   </style>
   <main>
     <small dir="ltr">WARAQA · Tashkeel Kitab · Tiny-Voca Code-Switching · ONNX Runtime Web · WASM</small>
     <h1>قراءة صفحة عربية والاستماع إليها</h1>
-    اختر صورة واضحة لصفحة بعمود واحد، أو جرّب المثال أدناه.
-    <div id="corrections" hidden>
-      <label><input type="checkbox" id="preprocess" checked /> المعالجة المسبقة</label>
-      <small style="display: block"
-        >تصحيح اتجاه الصفحة وميلها وتحسين تباين النص على الخلفيات الفاتحة والداكنة. ألغِ التحديد لاستخدام الصورة الأصلية.</small
-      ><small id="polarity" style="display: block"></small>
-    </div>
-    <div class="sheet">
-      <canvas id="preview" width="820" height="96"></canvas>
-      <div id="boxes"></div>
-    </div>
-    <label>اختيار صورة<input hidden id="file" type="file" accept="image/png,image/jpeg,image/webp" /></label>
-    <button type="button" id="snap">تصوير الصفحة</button>
-    <input hidden id="camera" type="file" accept="image/*" capture="environment" />
-    <button id="demo">استعادة المثال</button>
-    <button id="run">استخراج النص</button>
-    <p role="status" id="status"></p>
-    <textarea id="out" aria-label="النص المستخرج" placeholder="سيظهر النص هنا" rows="6"></textarea>
-    <button id="copy">نسخ النص</button>
+    <section>
+      <div class="tool-heading">
+        <h2>استخراج النص من الصورة</h2>
+        <a href="https://x.com/alihfadel/status/2132868295531589927" target="_blank" rel="noopener noreferrer">تغريدة تقنية عن <bdi>Waraqa OCR</bdi> ↗</a>
+      </div>
+      اختر صورة واضحة لصفحة بعمود واحد، أو جرّب المثال أدناه.
+      <div id="corrections" hidden>
+        <label><input type="checkbox" id="preprocess" checked /> المعالجة المسبقة</label>
+        <small style="display: block"
+          >تصحيح اتجاه الصفحة وميلها وتحسين تباين النص على الخلفيات الفاتحة والداكنة. ألغِ التحديد لاستخدام الصورة الأصلية.</small
+        ><small id="polarity" style="display: block"></small>
+      </div>
+      <div class="sheet">
+        <canvas id="preview" width="820" height="96"></canvas>
+        <div id="boxes"></div>
+      </div>
+      <label>اختيار صورة<input hidden id="file" type="file" accept="image/png,image/jpeg,image/webp" /></label>
+      <button type="button" id="snap">تصوير الصفحة</button>
+      <input hidden id="camera" type="file" accept="image/*" capture="environment" />
+      <button id="demo">استعادة المثال</button>
+      <button id="run">استخراج النص</button>
+      <p role="status" id="status"></p>
+      <textarea id="out" aria-label="النص المستخرج" placeholder="سيظهر النص هنا" rows="6"></textarea>
+      <button id="copy">نسخ النص</button>
+    </section>
     <hr />
     <section>
-      <h2>تشكيل النص</h2>
-      <small
-        >أضف الحركات إلى النص المستخرج أو الصق نصاً عربياً في الحقل أعلاه. يمكنك تعديل التشكيل قبل
-        الاستماع.</small
-      >
+      <div class="tool-heading">
+        <h2>تشكيل النص</h2>
+        <a href="https://x.com/alihfadel/status/2136223828439171309" target="_blank" rel="noopener noreferrer">تغريدة تقنية عن <bdi>Tashkeel Kitab</bdi> ↗</a>
+      </div>
+      <small>شكّل النص المستخرج أو الصق نصًا عربيًا في الحقل أعلاه. راجع الحركات قبل الاستماع، فصِحّة التشكيل ضرورية لصِحّة النطق.</small>
+      <div class="endings">
+        <label><input type="checkbox" id="caseEnding" autocomplete="off" /> تشكيل أواخر الكلمات</label>
+        <span>«من سكّن فقد تمكّن»</span>
+      </div>
       <button id="form">تشكيل النص</button>
       <p id="formInfo" role="status"></p>
       <textarea id="dia" rows="4" placeholder="سيظهر النص المشكول هنا" aria-label="النص المشكول"></textarea>
     </section>
     <hr />
     <section>
-      <h2>القراءة الصوتية</h2>
+      <div class="tool-heading">
+        <h2>القراءة الصوتية</h2>
+        <a href="https://x.com/n4ze3m/status/2121799813679419515" target="_blank" rel="noopener noreferrer">تغريدة تقنية عن <bdi>Tiny-Voca</bdi> ↗</a>
+      </div>
       <div class="reading">
         <label for="speaker">صوت المتحدث</label>
         <select id="speaker">
@@ -237,7 +264,7 @@ Detector adapted from Waraqa book/lines.onnx: Per-channel INT8 Conv weights with
   </script>
   <script src="preprocess.js"></script>
   <script src="ocr.js"></script>
-  <script src="speech.js"></script>
+  <script src="speech.js?v=20261225-3"></script>
   <script>
     // Restore the demo or open an uploaded page.
     function clearPage(w, h) {
