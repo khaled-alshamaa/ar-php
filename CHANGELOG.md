@@ -49,6 +49,14 @@
 
 * Added an experimental browser-based [Arabic OCR/TTS example](https://khaled-alshamaa.github.io/ar-php/ocr/) using Waraqa for single-line and full-page recognition, LibTashkeel for automatic diacritization, and Tiny-Voca for text-to-speech, all running locally through ONNX Runtime Web.
 
+* Added optional word-final diacritization to the browser-based Arabic OCR and speech demo.
+
+* Reduced the Arabic sentiment model's data size through one-decimal quantization and compact stem encoding, and updated dual-root scoring to use a finite-state machine.
+
+* Fixed Arabic glyph joining when dagger alif (alif khanjariyya, U+0670) is present.
+
+* Improved the Waraqa OCR demo with automatic page orientation, skew correction, light-text detection, adaptive local contrast enhancement, and a simplified interface.
+
 [Top](#arphp-library---change-log)
 -->
 
