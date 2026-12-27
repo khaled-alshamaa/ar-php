@@ -1,0 +1,11 @@
+﻿Arabic Presentation Forms-A Range: FB50–FDFF
+FC60 - FC62 SHADDA with HARAKA with space (isolated form)
+FCF2 - FCF4 SHADDA with HARAKA with medial (medial form)
+
+Arabic Range: 0600–06FF
+064B - 0652 HARAKAT fixed position / overlapping
+
+Handle stacked diacritics via GPOS (Glyph Positioning) tables parser to get the correct x/y offsets for those glyphs so that diacritics stack properly.
+
+After you decide which glyphs to render, you must determine how to position them along the baseline. For diacritics especially, the font’s GPOS tables have “anchor” data specifying how far above/below the base letter to place the diacritic. This is crucial for Shadda stacked with a vowel sign.
+
