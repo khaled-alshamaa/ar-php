@@ -1115,14 +1115,15 @@ class Arabic
     {
         if ($this->arGlyphsLoad === false) {
             $vowels = [
-                'FATHATAN' => "\xD9\x8B", // U+064B: tanween fatha
-                'DAMMATAN' => "\xD9\x8C", // U+064C: tanween damma
-                'KASRATAN' => "\xD9\x8D", // U+064D: tanween kasra
-                'FATHA'    => "\xD9\x8E", // U+064E
-                'DAMMA'    => "\xD9\x8F", // U+064F
-                'KASRA'    => "\xD9\x90", // U+0650
-                'SHADDA'   => "\xD9\x91", // U+0651
-                'SUKUN'    => "\xD9\x92", // U+0652
+                'FATHATAN'    => "\xD9\x8B", // U+064B: tanween fatha
+                'DAMMATAN'    => "\xD9\x8C", // U+064C: tanween damma
+                'KASRATAN'    => "\xD9\x8D", // U+064D: tanween kasra
+                'FATHA'       => "\xD9\x8E", // U+064E
+                'DAMMA'       => "\xD9\x8F", // U+064F
+                'KASRA'       => "\xD9\x90", // U+0650
+                'SHADDA'      => "\xD9\x91", // U+0651
+                'SUKUN'       => "\xD9\x92", // U+0652
+				'DAGGER_ALIF' => "\xD9\xB0", // U+0670: alif khanjariyya
             ];
 
             $this->arGlyphsVowel = implode('', $vowels);
@@ -3244,6 +3245,9 @@ class Arabic
                         break;
                     case 'ْ':
                         $output .= '&#x0652;';
+                        break;
+					case 'ٰ';
+                        $output .= '&#x0670;';
                         break;
                 }
 
