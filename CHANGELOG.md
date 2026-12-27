@@ -47,15 +47,11 @@
 
 * Fixed grammatical gender in `money2str()` for Egyptian and Sudanese pounds, corrected the dual form of the US dollar, and fixed the singular form of دقيقة in `arPlural()`. Thanks to [Omar-AAyman](https://github.com/Omar-AAyman) for [PR #99](https://github.com/khaled-alshamaa/ar-php/pull/99).
 
-* Added an experimental browser-based [Arabic OCR/TTS example](https://khaled-alshamaa.github.io/ar-php/ocr/) using Waraqa for single-line and full-page recognition, LibTashkeel for automatic diacritization, and Tiny-Voca for text-to-speech, all running locally through ONNX Runtime Web.
+* Fixed Arabic glyph joining when dagger alif (alif khanjariyya, U+0670) is present. . Thanks to [Said Bakr](https://github.com/saidbakr) for reporting it.
 
-* Added optional word-final diacritization to the browser-based Arabic OCR and speech demo.
+* Added an experimental browser-based [Arabic OCR/TTS example](https://khaled-alshamaa.github.io/ar-php/ocr/) using Waraqa model for OCR, Tashkeel Kitab for diacritization, and Tiny-Voca for text-to-speech, all running locally through ONNX Runtime Web.
 
-* Reduced the Arabic sentiment model's data size through one-decimal quantization and compact stem encoding, and updated dual-root scoring to use a finite-state machine.
-
-* Fixed Arabic glyph joining when dagger alif (alif khanjariyya, U+0670) is present.
-
-* Improved the Waraqa OCR demo with automatic page orientation, skew correction, light-text detection, adaptive local contrast enhancement, and a simplified interface.
+* Reduced the size of Arabic sentiment model through one-decimal quantization and compact stem encoding, and updated dual-root scoring to use a finite-state machine.
 
 [Top](#arphp-library---change-log)
 -->
