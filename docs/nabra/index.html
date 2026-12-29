@@ -61,6 +61,11 @@
 }</code></pre>
 <pre><code>&lt;p class="nabra" dir="rtl"&gt;الفندق ممتاز&lt;/p&gt;</code></pre>
 <p>لإيقاف التلوين، غيّر قيمة <code>calt</code> إلى <bdi>0</bdi>.</p>
+<p>
+    <a href="./ArPHP-Nabra.ttf" download>تنزيل خط نبرة (TTF)</a>
+    &nbsp;|&nbsp;
+    <a href="./OFL.txt" target="_blank">رخصة الخط (SIL OFL 1.1)</a>
+</p>
 
 <h2>قراءة التقييم باستخدام JavaScript</h2>
 <pre><code>&lt;script src="./arphp-nabra.js"&gt;&lt;/script&gt;</code></pre>
@@ -69,8 +74,19 @@ if (score !== null) {
 	const positive = score > 0;
 	const p = 1 / (1 + Math.exp(-Math.abs(score) / 10));
 }</code></pre>
+<p>
+    <a href="./arphp-nabra.js" download>تنزيل شيفرة قراءة التقييم (JavaScript)</a>
+</p>
+
 </main>
-<footer>يحسب الخط الدرجة بقواعد <bdi>OpenType GSUB</bdi>، وتقرأها JavaScript من عرض نسخة مخفية للنص.</footer>
+<footer>
+	يعتمد خط نبرة على تقنية
+	<a href="https://learn.microsoft.com/en-us/typography/opentype/spec/gsub" target="_blank">OpenType GSUB</a>
+	لتنفيذ خوارزمية تحليل المشاعر، باستخدام 
+	<a href="https://adobe-type-tools.github.io/afdko/OpenTypeFeatureFileSpecification.html" target="_blank">قواعد الاستبدال FEA</a>
+	مع مراعاة 
+	<a href="https://learn.microsoft.com/en-us/typography/script-development/arabic" target="_blank">خصائص الكتابة العربية</a>.
+</footer>
 
 <script src="./arphp-nabra.js"></script>
 <script>
