@@ -72,29 +72,30 @@ function arSentiment(str, debug = false) {
         if (word != '') {
             // split word to letters
             var letters = word.split('');
-			
-			if (letters.length < 2) {
-				return;
-			} else if (letters.length == 2) {
-				selStem =  allStems.indexOf(letters[0] + letters[1]);
-			} else {
-				var a = 0;
-				var b = 1;
+            var stems   = [];
+            var logOdds = [];
 
-				for (var i = 2; i < letters.length; i++) {
-					var s1 = logOddStem[allStems.indexOf(letters[a] + letters[b])];
-					var s2 = logOddStem[allStems.indexOf(letters[a] + letters[i])];
-					var s3 = logOddStem[allStems.indexOf(letters[b] + letters[i])];
+            // get all possible 2 letters stems of current word
+            for (var i = 0; i < letters.length - 1; i++) {
+                for (var j = i + 1; j < letters.length; j++) {
+                    // get stem key
+                    stems.push(allStems.indexOf(letters[i] + letters[j]));
+                }
+            }
 
-					if (s2 <= s1 && s2 <= s3) {
-						b = i;
-					} else if (s3 <= s1 && s3 <= s2) {
-						a = b;
-						b = i;
-					}
-				}
-				selStem =  allStems.indexOf(letters[a] + letters[b]);
-			}
+            // get log odd for all word stems
+            stems.forEach(function(key) {
+                logOdds.push(logOddStem[key]);
+            });
+            
+            // select the most probable stem for current word
+            var selStemKey = 0;
+            
+            for (var k = 1; k < logOdds.length; k++) {
+                if (logOdds[k] < logOdds[selStemKey]) selStemKey = k;
+            }
+            
+            var selStem = stems[selStemKey];
 
             if (negationFlag) {
                 // switch positive/negative sentiment because of negation word effect
