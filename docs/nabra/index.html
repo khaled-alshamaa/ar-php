@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نبرة | Ar-PHP Nabra</title>
+<style>
+    @font-face {
+        font-family: "Ar-PHP Nabra";
+        src: url("./ArPHP-Nabra.ttf") format("truetype");
+    }
+    * { box-sizing: border-box; }
+    body { max-width: 720px; margin: 3rem auto; padding: 0 5%; color: #18334b; font: 16px/1.75 system-ui, sans-serif; }
+    h1 { font: 54px/1.4 "Ar-PHP Nabra", serif; margin: 0; font-feature-settings: "calt" 0; }
+    h1 bdi { font: 500 26px system-ui; color: #12675d; }
+    h2 { font-size: 1.18rem; margin: 1.6em 0 .3em; }
+    p { margin: .4em 0; }
+    header small, footer, #hint { color: #516679; }
+    form { background: #f1f1f1; padding: 1.1rem; border-radius: 14px; margin: 1.5rem 0; }
+    label { cursor: pointer; }
+    #color { accent-color: #12675d; width: 18px; height: 18px; vertical-align: middle; }
+    #review { display: block; width: 100%; margin: .65rem 0; border: 1px solid #a2c2b9; border-radius: 8px;
+        padding: .1em .45em; color: #18334b; background: white;
+        font: clamp(26px, 5vw, 36px)/1.85 "Ar-PHP Nabra", serif; font-feature-settings: "calt" 0; }
+    #color:checked ~ #review { font-feature-settings: "calt" 1; }
+    #hint { display: block; margin-bottom: .9rem; }
+    button { background: #12675d; color: white; padding: .4rem 1.3rem; border: 0; border-radius: 7px; cursor: pointer; font: inherit; }
+    output { margin-inline-start: .7rem; font-weight: 600; }
+    pre { direction: ltr; text-align: left; background: #152e42; color: #f1f8f6; border-radius: 10px;
+        padding: 1em; overflow-x: auto; font: 14px/1.65 monospace; margin: .7rem 0; }
+    footer { border-top: 1px solid #cadbd7; margin-top: 2rem; padding-top: 1rem; font-size: .88rem; }
+    @media (max-width: 520px) { body { margin: 1rem auto; } pre { font-size: 12px; } }
+</style>
+</head>
+<body>
+<header>
+    <h1>نبرة <bdi>Nabra</bdi></h1>
+    <div>خط عربي يستشعر نبرة كلماتك.</div>
+    <small dir="ltr">An Arabic Sentiment-Aware OpenType Font by Ar-PHP</small>
+</header>
+
+<form onsubmit="event.preventDefault(); checkSentiment()">
+    <input id="color" type="checkbox" checked>
+    <label for="color">تلوين العبارة حسب المشاعر</label>
+    <input id="review" type="text" value="الفندق ممتاز" dir="rtl" required
+           aria-label="العبارة" aria-describedby="hint" spellcheck="false">
+    <button type="submit">صنّف</button>
+    <output id="result" for="review" aria-live="polite"></output>
+</form>
+
+<main>
+<h2>تلوين النص باستخدام CSS</h2>
+<pre><code>@font-face {
+    font-family: "Ar-PHP Nabra";
+    src: url("./ArPHP-Nabra.ttf");
+}
+
+.nabra {
+    font-family: "Ar-PHP Nabra";
+    font-feature-settings: "calt" 1;
+}</code></pre>
+<pre><code>&lt;p class="nabra" dir="rtl"&gt;الفندق ممتاز&lt;/p&gt;</code></pre>
+<p>لإيقاف التلوين، غيّر قيمة <code>calt</code> إلى <bdi>0</bdi>.</p>
+
+<h2>قراءة التقييم باستخدام JavaScript</h2>
+<pre><code>&lt;script src="./arphp-nabra.js"&gt;&lt;/script&gt;</code></pre>
+<pre><code>const score = await readNabra(text);
+if (score !== null) {
+	const positive = score > 0;
+	const p = 1 / (1 + Math.exp(-Math.abs(score) / 10));
+}</code></pre>
+</main>
+<footer>يحسب الخط الدرجة بقواعد <bdi>OpenType GSUB</bdi>، وتقرأها JavaScript من عرض نسخة مخفية للنص.</footer>
+
+<script src="./arphp-nabra.js"></script>
+<script>
+const field = document.getElementById("review");
+const result = document.getElementById("result");
+field.addEventListener("input", () => { result.textContent = ""; });
+
+async function checkSentiment() {
+    const text = field.value;
+    try {
+		var positive = null;
+		var p = null;
+		
+		const score = await readNabra(text);
+		if (score !== null) {
+			positive = score > 0;
+			p = 1 / (1 + Math.exp(-Math.abs(score) / 10));
+		}
+
+        if (text !== field.value) return;
+        if (positive === null) result.textContent = "أدخل كلمة عربية من حرفين على الأقل";
+        else if (p === 0.5) result.textContent = "تعادل";
+        else result.textContent = (positive ? "إيجابي" : "سلبي") + " بنسبة " + (100 * p).toFixed(2) + "٪";
+    } catch (error) {
+        if (text === field.value) result.textContent = "تعذّرت قراءة الخط";
+        console.error(error);
+    }
+}
+</script>
+</body>
+</html>
