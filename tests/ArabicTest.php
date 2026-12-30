@@ -588,19 +588,32 @@ final class ArabicTest extends TestCase
         $Arabic->setSalatDate(11, 19, 2020);
         $Arabic->setSalatConf('Shafi', -0.833333, -17.5, -19.5, 'Sunni');
 
-        $expected[] = ["5:39","7:09","12:23","15:12","17:39","18:56","17:37","0:23","5:29",
-                      [1605764340.0,1605769740.0,1605788580.0,1605798720.0,1605807540.0,1605812160.0,1605807420.0,1605831780.0,1605763740.0]];
+        $expected[] = ["5:36","7:05","12:20","15:10","17:37","18:54","17:35","0:20","5:26",
+                      [1605764160.0,1605769500.0,1605788400.0,1605798600.0,1605807420.0,1605812040.0,1605807300.0,1605831600.0,1605763560.0]];
         $actual[]   = $Arabic->getPrayTime();
 
         $Arabic->setSalatLocation(36.22, 37.13, 2, 380);
         $Arabic->setSalatDate(1, 25, 2021);
         $Arabic->setSalatConf('Hanafi', -0.833333, -17.5, -19.5, 'Shia');
 
-        $expected[] = ["5:03","6:36","11:47","15:15","17:11","18:21","16:58","23:01","4:53",
-                      [1611550980.0,1611556560.0,1611575220.0,1611587700.0,1611594660.0,1611598860.0,1611593880.0,1611615660.0,1611550380.0]];
+        $expected[] = ["5:01","6:34","11:44","15:11","17:07","18:17","16:54","22:57","4:51",
+                      [1611550860.0,1611556440.0,1611575040.0,1611587460.0,1611594420.0,1611598620.0,1611593640.0,1611615420.0,1611550260.0]];
         $actual[]   = $Arabic->getPrayTime();
 
         $this->assertEquals($expected, $actual);
+    }
+
+    public function testMuslimPrayerTimesBeforeTheYear2000(): void
+    {
+        $Arabic = new \ArPHP\I18N\Arabic();
+
+        $Arabic->setSalatLocation(33.52, 36.31, 2);
+        $Arabic->setSalatDate(7, 21, 1990);
+        $Arabic->setSalatConf('Shafi', -0.833333, -17, -18, 'Sunni');
+
+        $expected = ["3:01","4:39","11:41","15:25","18:45","20:15","18:43","23:41","2:51"];
+
+        $this->assertEquals($expected, array_slice($Arabic->getPrayTime(), 0, 9));
     }
 
     public function testArabicTextStandardize(): void
