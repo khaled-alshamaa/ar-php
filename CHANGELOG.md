@@ -49,6 +49,8 @@
 
 * Fixed Arabic glyph joining when dagger alif (alif khanjariyya, U+0670) is present. . Thanks to [Said Bakr](https://github.com/saidbakr) for reporting it.
 
+* Fixed prayer time calculations in `getPrayTime()` by correcting solar angle normalization, Asr calculations when the sun is north of the observer at noon, and minute rounding. Also fixed calculations for dates before 2000. Thanks to [alialrikabi313](https://github.com/alialrikabi313) for [PR #100](https://github.com/khaled-alshamaa/ar-php/pull/100) and [PR #101](https://github.com/khaled-alshamaa/ar-php/pull/101).
+
 * Added an experimental browser-based [Arabic OCR/TTS example](https://khaled-alshamaa.github.io/ar-php/ocr/) using Waraqa model for OCR, Tashkeel Kitab for diacritization, and Tiny-Voca for text-to-speech, all running locally through ONNX Runtime Web.
 
 * Reduced the size of Arabic sentiment model through one-decimal quantization and compact stem encoding, and updated dual-root scoring to use a finite-state machine.
