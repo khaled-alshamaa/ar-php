@@ -1,27 +1,8 @@
-// LGPL-3.0-or-later OR Waqf Public License 2.0. See licenses.html.
-// Waraqa reader and line detector (Apache-2.0). Shared runtime for OCR and speech.
-ort.env.wasm.numThreads = 1;
+// LGPL-3.0-or-later OR Waqf Public License 2.0. See ../licenses.html.
+// Waraqa reader and line detector (Apache-2.0).
 let model;
-async function unpack(path) {
-  const r = await fetch(path);
-  if (!r.ok) throw Error(path + ' ' + r.status);
-  if (r.headers.get('Content-Encoding') === 'gzip') return r.arrayBuffer();
-  const stream = r.body.pipeThrough(new DecompressionStream('gzip'));
-  return new Response(stream).arrayBuffer();
-}
-let runtime;
-function wasmReady() {
-  return (runtime ??= unpack('ort-wasm-simd-threaded.wasm.gz')
-    .then((data) => {
-      ort.env.wasm.wasmBinary = new Uint8Array(data);
-    })
-    .catch((e) => {
-      runtime = null;
-      throw e;
-    }));
-}
 async function loadReader() {
-  const [, packed] = await Promise.all([wasmReady(), unpack('v1-int8.onnx.shuffle2.gz')]);
+  const [, packed] = await Promise.all([wasmReady(), unpack('ocr/v1-int8.onnx.shuffle2.gz')]);
   // Restore original byte order: even offsets followed by odd offsets on disk.
   const src = new Uint8Array(packed),
     weights = new Uint8Array(src.length);
@@ -36,7 +17,7 @@ async function loadReader() {
 // Alphabet from the bundled v1-int8.onnx metadata. Class 0 is CTC blank.
 const alphabet=[" ", "ا", "ی", "ر", "د", "ن", "ه", "م", "و", "ب", "ت", "ک", "س", "ش", "ل", "ز", "‌", ".", "گ", "ف", "خ", "ق", "ع", "،", "ج", "آ", "ح", "پ", "چ", "ط", "ص", ":", "غ", "«", "»", "ذ", "ض", "ظ", "؟", "ث", "ئ", "ِ", "e", "ً", "*", "-", "!", ")", "(", "a", "؛", "i", "n", "o", "ژ", "۱", "ٔ", "r", "t", "1", "َ", "\"", "s", "ـ", "أ", "l", "2", "ّ", "۲", ",", "0", "ُ", "c", "۰", "۳", "d", "3", "h", "۹", "u", "ؤ", "9", "۵", "m", "۴", "5", "4", "۸", "ْ", "g", "6", "۶", "p", "۷", "8", "7", "y", "f", "S", "A", "ء", "P", "C", "b", "/", "M", "v", "w", "T", "k", "B", "D", "R", "I", "ة", "–", "E", "_", "[", "]", "L", "N", "H", "F", "G", "W", "J", "•", "O", "”", "“", "إ", ";", "K", "x", "z", "…", "V", "U", "—", "'", "=", "Y", "&", "+", "ٌ", "%", "j", "’", "←", "q", "Q", "Z", "·", "X", "#", "é", "{", "}", "ٍ", "‘", "|", "?", "$", "`", ">", "×", "@", "٬", "٪", "›", "٫", "ü", "‹", "\\", "^", "о", "è", "<", "ö", "ä", "ك", "ي", "ى", "ٱ", "٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩", "ٰ", "ٓ", "ٕ", "ٖ", "ٗ", "ۡ", "۟", "ۥ", "ۦ", "﴾", "﴿", "ﷺ", "ﷻ", "۝", "۞", "۩", "ؐ", "ؑ", "ؒ", "ؓ", "٭", "؍", "؞", "~", "§", "÷", "±", "°"];
 // Convert one detected line to the reader's 64-pixel-high input.
-function prepare(x0, y0, cw, ch, flip = false) {
+function prepare(x0, y0, cw, ch, flip = false, source = canvas) {
   const w = Math.max(8, Math.min(2048, Math.round((cw * 64) / ch)));
   const stride = Math.ceil((w + 16) / 4) * 4;
   const c = document.createElement('canvas');
@@ -45,7 +26,7 @@ function prepare(x0, y0, cw, ch, flip = false) {
   const g = c.getContext('2d');
   g.imageSmoothingQuality = 'high';
   if (flip) g.setTransform(-1, 0, 0, -1, w, 64);
-  g.drawImage(canvas, x0, y0, cw, ch, 0, 0, w, 64);
+  g.drawImage(source, x0, y0, cw, ch, 0, 0, w, 64);
   const p = g.getImageData(0, 0, w, 64).data,
     a = new Float32Array(64 * stride);
   for (let y = 0, i = 0; y < 64; y++)
@@ -84,7 +65,7 @@ function decode(scores, length) {
 let detector;
 async function detect() {
   if (!detector)
-    detector = await ort.InferenceSession.create(await unpack('lines-int8.onnx.gz'), {
+    detector = await ort.InferenceSession.create(await unpack('ocr/lines-int8.onnx.gz'), {
       executionProviders: ['wasm']
     });
   const W = canvas.width,
@@ -115,7 +96,8 @@ async function detect() {
   if (d.length !== N) throw Error('Unexpected detector output ' + map.dims);
   // Connected regions in the DBNet probability map, grouped by vertical overlap.
   const q = new Int32Array(N),
-    rows = [];
+    parts = [], rows = [];
+  const improve = original && $('preprocess').checked;
   for (let i = 0; i < N; i++) {
     if (d[i] < 0.3) continue;
     let l = w,
@@ -145,13 +127,21 @@ async function detect() {
         }
     }
     if (end < 10 || sum / end < 0.55 || b - t < 2 || r - l < 3) continue;
-    const row = rows.find((a) => Math.min(a.b, b) - Math.max(a.t, t) > 0.48 * Math.min(b - t, a.b - a.t));
+    const box = { l, r, t, b };
+    if (improve) LineGeometry.trace(box, q, end, w);
+    parts.push(box);
+  }
+  for (const box of improve ? LineGeometry.body(parts, w, h) : parts) {
+    const { l, r, t, b } = box;
+    let row = rows.find((a) => Math.min(a.b, b) - Math.max(a.t, t) > 0.48 * Math.min(b - t, a.b - a.t));
+    if (!row && improve && rows.length && LineGeometry.continues(rows.at(-1), box)) row = rows.at(-1);
     if (row) {
       row.l = Math.min(row.l, l);
       row.r = Math.max(row.r, r);
       row.t = Math.min(row.t, t);
       row.b = Math.max(row.b, b);
-    } else rows.push({ l, r, t, b });
+      if (improve) row.points.push(...box.points);
+    } else rows.push(box);
   }
   rows.sort((a, b) => a.t - b.t);
   return rows
@@ -160,13 +150,25 @@ async function detect() {
         x = Math.max(0, l - pad),
         y = Math.max(0, t - pad, i ? (rows[i - 1].b + t) / 2 : 0);
       const bottom = Math.min(h, b + 1 + pad, i + 1 < rows.length ? (b + rows[i + 1].t) / 2 : h);
-      return [(x * W) / w, (y * H) / h, ((Math.min(w, r + 1 + pad) - x) * W) / w, ((bottom - y) * H) / h];
+      const rect = [(x * W) / w, (y * H) / h, ((Math.min(w, r + 1 + pad) - x) * W) / w, ((bottom - y) * H) / h];
+      if (improve) {
+        const curve = LineGeometry.fit(rows[i]);
+        if (curve) rect.arc = { curve, sx: W/w, sy: H/h };
+      }
+      return rect;
     })
     .filter((a) => a[3] > 2);
 }
 
 async function inferLine(rect, flip = false) {
-  const result = await model.run(prepare(...rect, flip));
+  let input;
+  if (rect.arc) {
+    const { curve, sx, sy } = rect.arc;
+    const strip = LineGeometry.strip(canvas, rect, curve, sx, sy);
+    input = prepare(0, 0, strip.width, strip.height, flip, strip);
+    strip.width = 0;
+  } else input = prepare(...rect, flip);
+  const result = await model.run(input);
   return model.outputNames.map((k) => result[k]);
 }
 // Horizontal rows still allow two reading directions. Compare OCR confidence
@@ -205,9 +207,10 @@ async function pageLines() {
     model = await loadReader();
   }
   say('اكتشاف الأسطر…');
-  const rects = await detect();
+  let rects = await detect();
   if (!original || !$('preprocess').checked || oriented) return rects;
   say('التحقق من اتجاه القراءة…');
+  rects = await LineGeometry.checkAngle(rects, detect);
   if (!rects.length || (await upsideDown(rects))) {
     reversePage();
     const other = await detect();

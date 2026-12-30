@@ -1,5 +1,6 @@
 <!doctype html>
-<!-- Original integration: LGPL-3.0-or-later OR Waqf Public License 2.0.
+<!-- Experimental ASR build: GPL-3.0. See asr/README.md and licenses.html.
+Original Waraqa integration: LGPL-3.0-or-later OR Waqf Public License 2.0.
 Waraqa alphabet and reader: Apache-2.0. See licenses.html.
 Detector adapted from Waraqa book/lines.onnx: Per-channel INT8 Conv weights with floating-point activations. Activation Q/DQ removed., opset 13, Gzip. Browser adaptation: canvas input, decoding, lossless unpacking and local inference. -->
 <html lang="ar" dir="rtl">
@@ -171,11 +172,24 @@ Detector adapted from Waraqa book/lines.onnx: Per-channel INT8 Conv weights with
     .endings label { margin: 0; padding: 0; background: none; }
     .endings input { accent-color: #07695f; vertical-align: middle; }
     .endings span { color: #507173; font-size: 15px; }
+    .sources { display:flex; gap:6px; margin:15px 0; }
+    .sources button { flex:1; border:1px solid #bdd6d0; }
+    .sources [aria-pressed="true"], #record { background:#07695f;color:#fff }
+    #record.live { background:#a32738; }
+    #asrStatus { color:#165c54; font-size:15px; }
+    #dictation { margin: 12px 0 16px; }
+    #dictation small { margin:8px 0; }
+    #dictation button {margin-inline-end:5px}
+    #out {margin-top:6px}
   </style>
   <main>
-    <small dir="ltr">WARAQA · Tashkeel Kitab · Tiny-Voca Code-Switching · ONNX Runtime Web · WASM</small>
-    <h1>قراءة صفحة عربية والاستماع إليها</h1>
-    <section>
+    <small dir="ltr">WARAQA · TinyASR · Tashkeel Kitab · Tiny-Voca Code-Switching · ONNX Runtime Web · WASM</small>
+    <h1>قراءة النص العربي وإملاؤه والاستماع إليه</h1>
+    <div class="sources" role="group" aria-label="مصدر النص">
+      <button id="imageTab" aria-pressed="true" aria-controls="imagePane">صورة</button>
+      <button id="audioTab" aria-pressed="false" aria-controls="dictation">إملاء صوتي</button>
+    </div>
+    <section id="imagePane">
       <div class="tool-heading">
         <h2>استخراج النص من الصورة</h2>
         <a href="https://x.com/alihfadel/status/2132868295531589927" target="_blank" rel="noopener noreferrer">تغريدة تقنية عن <bdi>Waraqa OCR</bdi> ↗</a>
@@ -197,7 +211,21 @@ Detector adapted from Waraqa book/lines.onnx: Per-channel INT8 Conv weights with
       <button id="demo">استعادة المثال</button>
       <button id="run">استخراج النص</button>
       <p role="status" id="status"></p>
-      <textarea id="out" aria-label="النص المستخرج" placeholder="سيظهر النص هنا" rows="6"></textarea>
+    </section>
+    <section id="dictation" hidden>
+      <div class="tool-heading">
+        <h2>تحويل الكلام إلى نص</h2>
+        <a href="https://github.com/dkaraush/tinyasr" target="_blank" rel="noopener noreferrer">TinyASR ↗</a>
+      </div>
+      <small>تحدّث بالعربية أو اختر ملفًا صوتيًا قصيرًا (حتى ٢٠ ثانية). تُعالَج التسجيلات على جهازك دون رفعها إلى خادم.</small>
+      <button id="record">بدء التسجيل</button>
+      <button id="pickAudio">اختيار ملف صوتي</button>
+      <input id="audioFile" type="file" accept="audio/*" hidden>
+      <button id="cancelMic" hidden>إلغاء</button>
+      <p id="asrStatus" role="status"></p>
+    </section>
+    <section>
+      <textarea id="out" aria-label="النص العربي" placeholder="سيظهر النص هنا، ويمكنك أيضًا لصق نص أو كتابته" rows="6"></textarea>
       <button id="copy">نسخ النص</button>
     </section>
     <hr />
@@ -248,116 +276,26 @@ Detector adapted from Waraqa book/lines.onnx: Per-channel INT8 Conv weights with
     </section>
   </main>
   <footer>
-    تُعالج الصورة على جهازك. تعمل نماذج ورقة وTiny-Voca محلياً عبر Microsoft ONNX Runtime Web 1.23.2.<br /><a
+    تُعالج الصورة والتسجيلات على جهازك. يعمل TinyASR عبر WebAssembly، وتعمل نماذج ورقة وTiny-Voca عبر ONNX Runtime Web 1.23.2.<br /><a
       href="licenses.html"
       target="_blank"
       rel="noopener"
       >التراخيص وحقوق المساهمين والمصادر</a
     >
   </footer>
-  <script src="ort.wasm.min.js"></script>
   <script>
     const $ = (id) => document.getElementById(id),
       canvas = $('preview'),
       ctx = canvas.getContext('2d');
     const say = (s) => ($('status').textContent = s);
   </script>
-  <script src="preprocess.js"></script>
-  <script src="ocr.js"></script>
-  <script src="speech.js?v=20261225-3"></script>
-  <script>
-    // Restore the demo or open an uploaded page.
-    function clearPage(w, h) {
-      resetVoice();
-      $('boxes').innerHTML = '';
-      canvas.width = w;
-      canvas.height = h;
-      ctx.fillStyle = 'white';
-      ctx.fillRect(0, 0, w, h);
-      $('out').value = '';
-      say('');
-    }
-    // Use the same unvowelled sample pixels on every device, regardless of system fonts.
-    const sampleImage = new Image();
-    function sample() {
-      releaseImage();
-      $('run').disabled = false;
-      canvas.closest('.sheet').classList.add('example');
-      clearPage(sampleImage.naturalWidth, sampleImage.naturalHeight);
-      ctx.drawImage(sampleImage, 0, 0);
-    }
-    $('demo').disabled = $('run').disabled = true;
-    sampleImage.onload = () => {
-      $('demo').disabled = false;
-      if (!requestId) sample();
-    };
-    sampleImage.onerror = () => {
-      $('run').disabled = false;
-      say('تعذّر تحميل المثال. يمكنك اختيار صورة من جهازك.');
-    };
-    $('demo').onclick = sample;
-    $('snap').onclick = () => $('camera').click();
-
-    sampleImage.src = 'sample.png';
-
-    // Detect all lines, then read them in page order.
-    $('run').onclick = async () => {
-      resetVoice();
-      const controls = document.querySelectorAll('button,input,select,textarea');
-      controls.forEach((b) => (b.disabled = true));
-      $('out').value = '';
-      $('boxes').innerHTML = '';
-      try {
-        const start = performance.now();
-        const rects = await pageLines();
-        if (!rects.length) {
-          say('لم تُكتشف أسطر. جرّب صورة أوضح.');
-          return;
-        }
-        for (const [x, y, w, h] of rects) {
-          const mark = document.createElement('i');
-          mark.style.cssText =
-            'left:' +
-            (100 * x) / canvas.width +
-            '%;top:' +
-            (100 * y) / canvas.height +
-            '%;width:' +
-            (100 * w) / canvas.width +
-            '%;height:' +
-            (100 * h) / canvas.height +
-            '%';
-          $('boxes').append(mark);
-        }
-        const lines = [];
-        for (let i = 0; i < rects.length; i++) {
-          say('قراءة السطر ' + (i + 1) + ' من ' + rects.length);
-          await new Promise((r) => setTimeout(r, 12));
-          lines.push(decode(...(await inferLine(rects[i]))));
-          $('boxes').children[i].style.borderColor = '#008472';
-          $('out').value = lines.join('\n');
-        }
-        say(
-          'عدد الأسطر المكتشفة ' +
-            rects.length +
-            ' • زمن المعالجة ' +
-            ((performance.now() - start) / 1000).toFixed(2) +
-            ' ثانية'
-        );
-      } catch (e) {
-        say('تعذّرت القراءة. ' + e);
-        console.error(e);
-      } finally {
-        controls.forEach((b) => (b.disabled = false));
-      }
-    };
-    $('copy').onclick = async () => {
-      $('out').select();
-      try {
-        await navigator.clipboard.writeText($('out').value);
-        say('نُسخ النص.');
-      } catch {
-        say('انسخ النص المحدّد يدوياً.');
-      }
-    };
-  </script>
+  <script src="onnx/ort.wasm.min.js"></script>
+  <script src="onnx/runtime.js"></script>
+  <script src="ocr/preprocess.js"></script>
+  <script src="ocr/line-geometry.js"></script>
+  <script src="ocr/ocr.js"></script>
+  <script src="tts/speech.js"></script>
+  <script src="tashkeel/tashkeel.js"></script>
+  <script src="ocr/page.js"></script>
+  <script src="asr/asr.js"></script>
 </html>

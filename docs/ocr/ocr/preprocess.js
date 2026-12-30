@@ -1,4 +1,4 @@
-// LGPL-3.0-or-later OR Waqf Public License 2.0. See licenses.html.
+// LGPL-3.0-or-later OR Waqf Public License 2.0. See ../licenses.html.
 // Estimate skew on a small copy, then resample only once from the original.
 let original = null,
   requestId = 0,
