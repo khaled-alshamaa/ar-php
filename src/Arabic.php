@@ -4382,12 +4382,13 @@ class Arabic
         // Asr
         // The following formula computes the time difference between the mid-day
         // and the time at which the object's shadow equals t times the length of
-        // the object itself plus the length of that object's shadow at noon
+        // the object itself plus the length of that object's shadow at noon, which
+        // has the same length whether the Sun is to the south or to the north
         if ($this->salatSchool == 'Shafi') {
-            $n = sin(atan(1 / (1 + tan(deg2rad($this->salatLat - $D))))) -
+            $n = sin(atan(1 / (1 + tan(deg2rad(abs($this->salatLat - $D)))))) -
                  sin(deg2rad($this->salatLat)) * sin(deg2rad($D));
         } else {
-            $n = sin(atan(1 / (2 + tan(deg2rad($this->salatLat - $D))))) -
+            $n = sin(atan(1 / (2 + tan(deg2rad(abs($this->salatLat - $D)))))) -
                  sin(deg2rad($this->salatLat)) * sin(deg2rad($D));
         }
 
@@ -4435,6 +4436,12 @@ class Arabic
         foreach ($times as $index => $time) {
             $hours   = (int)floor($time);
             $minutes = round(($time - $hours) * 60);
+
+            // Minutes that round up to 60 start the next hour, and midnight wraps to 0:00
+            if ($minutes == 60) {
+                $hours   = ($index == 7 && $hours == 23) ? 0 : $hours + 1;
+                $minutes = 0;
+            }
 
             if ($minutes < 10) {
                 $minutes = "0$minutes";
