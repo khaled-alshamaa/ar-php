@@ -455,4 +455,57 @@ final class ArabicExtendedTest extends TestCase
             'Sydney, west-northwest' => [-33.8688, 151.2093, 277.50],
         ];
     }
+
+    /** @dataProvider asrTimes */
+    public function testAsrWhereTheSunIsNorthOfTheCity($lat, $lon, $zone, $date, $school, $expected): void
+    {
+        list($year, $month, $day) = explode('-', $date);
+
+        $this->arabic->setSalatLocation($lat, $lon, $zone);
+        $this->arabic->setSalatDate($month, $day, $year);
+        $this->arabic->setSalatConf($school);
+
+        $times = $this->arabic->getPrayTime();
+
+        $this->assertEqualsWithDelta($this->toMinutes($expected), $this->toMinutes($times[3]), 5, "Asr is $times[3]");
+    }
+
+    public static function asrTimes(): array
+    {
+        // Moments when the shadow equals its length at noon plus one (Shafi) or two (Hanafi) lengths of the object.
+        return [
+            'Sanaa, sun just north of it' => [15.37, 44.19, 3, '2027-06-21', 'Shafi', '15:30'],
+            'Kuala Lumpur, Shafi' => [3.14, 101.69, 8, '2027-06-21', 'Shafi', '16:42'],
+            'Kuala Lumpur, Hanafi' => [3.14, 101.69, 8, '2027-06-21', 'Hanafi', '17:41'],
+            'Jakarta, Shafi' => [-6.21, 106.85, 7, '2027-07-21', 'Shafi', '15:21'],
+            'Jakarta, Hanafi' => [-6.21, 106.85, 7, '2027-07-21', 'Hanafi', '16:15'],
+            'Sydney, summer' => [-33.87, 151.21, 10, '2027-01-15', 'Shafi', '15:49'],
+            'Sydney, winter, Shafi' => [-33.87, 151.21, 10, '2027-07-21', 'Shafi', '14:49'],
+            'Sydney, winter, Hanafi' => [-33.87, 151.21, 10, '2027-07-21', 'Hanafi', '15:30'],
+            'Makkah, sun overhead' => [21.42, 39.83, 3, '2027-05-28', 'Shafi', '15:32'],
+            'Damascus, sun to the south' => [33.52, 36.31, 3, '2027-06-21', 'Shafi', '16:21'],
+        ];
+    }
+
+    public function testPrayerTimesNeverShowSixtyMinutes(): void
+    {
+        $this->arabic->setSalatLocation(33.52, 36.31, 3);
+
+        for ($day = gmmktime(0, 0, 0, 1, 1, 2027); gmdate('Y', $day) == 2027; $day += 86400) {
+            $this->arabic->setSalatDate(gmdate('n', $day), gmdate('j', $day), 2027);
+            $times = $this->arabic->getPrayTime();
+
+            foreach (array_slice($times, 0, 9) as $time) {
+                $this->assertMatchesRegularExpression('/^(1?\d|2[0-3]):[0-5]\d$/', $time, gmdate('Y-m-d', $day));
+            }
+        }
+    }
+
+    private function toMinutes($time)
+    {
+        $this->assertMatchesRegularExpression('/^\d+:\d\d$/', $time);
+        list($hours, $minutes) = explode(':', $time);
+
+        return 60 * $hours + $minutes;
+    }
 }
