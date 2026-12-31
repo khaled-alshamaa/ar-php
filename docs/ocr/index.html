@@ -185,6 +185,7 @@ Detector adapted from Waraqa book/lines.onnx: Per-channel INT8 Conv weights with
   <main>
     <small dir="ltr">WARAQA · TinyASR · Tashkeel Kitab · Tiny-Voca Code-Switching · ONNX Runtime Web · WASM</small>
     <h1>قراءة النص العربي وإملاؤه والاستماع إليه</h1>
+    <p>«ورقة» مثال تجريبي نختبر فيه كيف تتكامل تقنيات قراءة النص العربي من الصور، والإملاء الصوتي، والتشكيل، وتحويل النص إلى كلام. ونستكشف إمكانية نشر هذه التقنيات في حزم صغيرة تعمل محليًا في المتصفّح دون اتصال بالإنترنت بعد تنزيل ملفاتها وتشغيلها عبر خادم محلي.</p>
     <div class="sources" role="group" aria-label="مصدر النص">
       <button id="imageTab" aria-pressed="true" aria-controls="imagePane">صورة</button>
       <button id="audioTab" aria-pressed="false" aria-controls="dictation">إملاء صوتي</button>
@@ -218,6 +219,23 @@ Detector adapted from Waraqa book/lines.onnx: Per-channel INT8 Conv weights with
         <a href="https://github.com/dkaraush/tinyasr" target="_blank" rel="noopener noreferrer">TinyASR ↗</a>
       </div>
       <small>تحدّث بالعربية أو اختر ملفًا صوتيًا قصيرًا (حتى ٢٠ ثانية). تُعالَج التسجيلات على جهازك دون رفعها إلى خادم.</small>
+      <div class="reading">
+        <label for="dialect">لهجة المتحدّث</label>
+        <select id="dialect">
+          <option value="ar" selected>العربية الفصحى</option>
+          <option value="ar-EG">المصرية</option>
+          <option value="ar-Levantine">الشامية</option>
+          <option value="ar-Gulf">الخليجية</option>
+          <option value="ar-IQ">العراقية</option>
+          <option value="ar-MA">المغربية</option>
+          <option value="ar-DZ">الجزائرية</option>
+          <option value="ar-TN">التونسية</option>
+          <option value="ar-LY">الليبية</option>
+          <option value="ar-SD">السودانية</option>
+          <option value="ar-YE">اليمنية</option>
+          <option value="ar-MR">الموريتانية</option>
+        </select>
+      </div>
       <button id="record">بدء التسجيل</button>
       <button id="pickAudio">اختيار ملف صوتي</button>
       <input id="audioFile" type="file" accept="audio/*" hidden>
@@ -274,6 +292,11 @@ Detector adapted from Waraqa book/lines.onnx: Per-channel INT8 Conv weights with
         </div>
       </div>
     </section>
+    <hr />
+    <section>
+      <h2>الشيفرة المصدرية</h2>
+      <p>لتجربة «ورقة» على جهازك أو الاطّلاع على كيفية ربط هذه التقنيات، تجد الشيفرة المصدرية والنماذج وملفات التشغيل في <a href="https://github.com/khaled-alshamaa/ar-php/tree/master/docs/ocr" target="_blank" rel="noopener noreferrer">مجلد المثال على <bdi>GitHub</bdi> ↗</a>.</p>
+    </section>
   </main>
   <footer>
     <a href="licenses.html" target="_blank" rel="noopener">التراخيص وحقوق المساهمين والمصادر</a>
@@ -292,5 +315,5 @@ Detector adapted from Waraqa book/lines.onnx: Per-channel INT8 Conv weights with
   <script src="tts/speech.js"></script>
   <script src="tashkeel/tashkeel.js"></script>
   <script src="ocr/page.js"></script>
-  <script src="asr/asr.js"></script>
+  <script src="asr/asr.js?v=dialects1"></script>
 </html>

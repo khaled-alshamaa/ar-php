@@ -1,11 +1,11 @@
-﻿// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: GPL-3.0-or-later
 let asrWorker;
 function transcribe(audio,status){
   if(audio.length<4000)throw Error('اختر تسجيلًا مدته ربع ثانية على الأقل.');
   if(!audio.some(v=>Math.abs(v)>.001))throw Error('لم يُسمع صوت واضح.');
   if(!asrWorker){
     status('تحميل نموذج الإملاء…');
-    asrWorker=new Worker('asr/worker.js');
+    asrWorker=new Worker('asr/worker.js?v=dialects1');
   }
   return new Promise((resolve,reject)=>{
     function fail(message){
@@ -18,7 +18,7 @@ function transcribe(audio,status){
       else if(data.error)fail(data.error);
       else resolve(data.text);
     };
-    asrWorker.postMessage(audio,[audio.buffer]);
+    asrWorker.postMessage({audio, dialect: $('dialect').value}, [audio.buffer]);
   });
 }
 

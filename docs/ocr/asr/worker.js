@@ -39,13 +39,16 @@ async function init(){
   x.tinyasr_dealloc(...vad);
   x.tinyasr_dealloc(err,512);
 }
-function decode(pcm){
-  const lang=x.tinyasr_alloc(3),err=x.tinyasr_alloc(512);
-  bytes().set([97,114,0],lang); // ar
+function decode(pcm, dialect = 'ar'){
+  // TinyASR takes one null-terminated language code per recording.
+  const code=new TextEncoder().encode(dialect+'\0');
+  const lang=x.tinyasr_alloc(code.length),err=x.tinyasr_alloc(512);
+  bytes().set(code,lang);
   const f=x.tinyasr_file_new(model,lang,1,err,512);
-  if(!f)throw Error(read(err));
-  x.tinyasr_dealloc(lang,3);
+  const message=f ? '' : read(err);
+  x.tinyasr_dealloc(lang,code.length);
   x.tinyasr_dealloc(err,512);
+  if(!f)throw Error(message);
   const words=[],ptr=x.tinyasr_alloc(pcm.byteLength);
   function drain(){
     for(let p;(p=x.tinyasr_file_next(f));)words.push(...JSON.parse(read(p)));
@@ -68,6 +71,6 @@ onmessage=async({data})=>{
   try{
     if(!model)await init();
     postMessage({ready:true});
-    postMessage({text:decode(data)});
+    postMessage({text:decode(data.audio, data.dialect)});
   }catch(e){postMessage({error:String(e)})}
 };
