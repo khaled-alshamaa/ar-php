@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+﻿// SPDX-License-Identifier: GPL-3.0-or-later
 let asrWorker;
 function transcribe(audio,status){
   if(audio.length<4000)throw Error('اختر تسجيلًا مدته ربع ثانية على الأقل.');

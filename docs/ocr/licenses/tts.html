@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>القراءة الصوتية | ورقة</title>
+<style>
+body{margin:3rem auto;padding:0 1rem;max-width:42rem;background:#f1f6f5;color:#133d40;font:17px/1.8 system-ui}
+a,summary{color:#00685e;text-underline-offset:4px}
+h1{font-size:1.55rem;margin:.5em 0}
+h2{font-size:1.15rem}
+main{background:white;border:1px solid #d5e5e0;border-radius:1rem;padding:0 1.1rem}
+main{padding-block:1rem;overflow-wrap:anywhere}
+details{border-top:1px solid #d5e5e0;padding:.6rem 0}
+summary{cursor:pointer}
+pre{white-space:pre-wrap;font:14px/1.6 monospace}
+:target{background:#f1f6f5}
+</style>
+<a href="../licenses.html">جميع التراخيص</a> · <a href="../index.html">العودة إلى ورقة</a>
+<main>
+<section><h2>تحويل النص إلى كلام</h2>
+<p><a href="https://huggingface.co/oddadmix/tiny-voca-arabic-code-switching">Tiny-Voca Arabic Code-Switching</a> من oddadmix، مبني على معمارية <a href="https://github.com/n4ze3m/tiny-voca">Tiny-Voca</a> من Muhammed Nazeem. ينطبق نص Apache 2.0 المرفق على النموذج ومكوّناته الأصلية. الصوتان الاصطناعيان arcs_male وarcs_female بتردد ٢٤ كيلوهرتز.</p>
+<p>التعديلات في هذه الحزمة تشمل تكميم الأوزان الكبيرة إلى INT8، وضغط الملف، واقتباس قواعد النطق والنبر ومعالجة الأرقام في JavaScript، واستخدام Tashkeel Kitab بدلاً من CATT. تحتفظ المكونات المقتبسة بتراخيصها الأصلية.</p>
+<details><summary>بصمات نموذج الصوت</summary><pre dir="ltr">oddadmix/tiny-voca-arabic-code-switching onnx/model.onnx
+Original SHA-256 2960677732a056f6d67dd583ec5d3debe450aee05f88f351cecb80c1e037fbae
+Weight-only INT8, uncompressed SHA-256 e24965f402bce6181a86490e6dbf1aab8c6b9d85e1abf86cbc7b30a7c5d9855e</pre></details></section>
+<section><h2>نطق الكلمات الإنجليزية</h2>نستخدم قاموس Dizione المرفق بالنموذج والمشتق من CMUdict، مع قواعد JavaScript محلية ونطق مسبق لبعض المصطلحات. تُهجّى الكلمات المجهولة حرفياً. <a href="https://github.com/n4ze3m/dizione">Dizione</a> بموجب Apache 2.0. <details><summary>CMUdict</summary><pre dir="ltr">Copyright (C) 1993-2015 Carnegie Mellon University. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:
+
+1. Redistributions of source code must retain the above copyright
+   notice, this list of conditions and the following disclaimer.
+   The contents of this file are deemed to be source code.
+
+2. Redistributions in binary form must reproduce the above copyright
+   notice, this list of conditions and the following disclaimer in
+   the documentation and/or other materials provided with the
+   distribution.
+
+This work was supported in part by funding from the Defense Advanced
+Research Projects Agency, the Office of Naval Research and the National
+Science Foundation of the United States of America, and by member
+companies of the Carnegie Mellon Sphinx Speech Consortium. We acknowledge
+the contributions of many volunteers to the expansion and improvement of
+this dictionary.
+
+THIS SOFTWARE IS PROVIDED BY CARNEGIE MELLON UNIVERSITY ``AS IS&#x27;&#x27; AND
+ANY EXPRESSED OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO,
+THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
+PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL CARNEGIE MELLON UNIVERSITY
+NOR ITS EMPLOYEES BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+</pre></details></section>
+<a href="https://www.apache.org/licenses/LICENSE-2.0">نص رخصة Apache 2.0</a>
+</main>
+</html>

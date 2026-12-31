@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الإملاء الصوتي | ورقة</title>
+<style>
+body{margin:3rem auto;padding:0 1rem;max-width:42rem;background:#f1f6f5;color:#133d40;font:17px/1.8 system-ui}
+a,summary{color:#00685e;text-underline-offset:4px}
+h1{font-size:1.55rem;margin:.5em 0}
+h2{font-size:1.15rem;margin:0}
+main{background:white;border:1px solid #d5e5e0;border-radius:1rem;padding:1.1rem;margin-top:.8rem;overflow-wrap:anywhere}
+section+section{border-top:1px solid #d5e5e0;margin-top:1rem;padding-top:1rem}
+p{margin:.5rem 0 0}
+@media(max-width:540px){body{margin:1rem auto}}
+</style>
+<a href="../licenses.html">جميع التراخيص</a> · <a href="../index.html">العودة إلى ورقة</a>
+<main>
+  <section>
+    <h1>الإملاء الصوتي العربي</h1>
+    <p>نشرت <a href="https://huggingface.co/TelegramMessenger/TinyASR">تيليغرام على منصّة <bdi>Hugging Face</bdi></a>
+    مجموعة نماذج <bdi>TinyASR</bdi> لتحويل الكلام إلى نصّ على جهاز المستخدم. وتغطّي المجموعة ٧٥ لغة وصيغة كتابية.</p>
+    <p>ما يميّز <a href="https://huggingface.co/TelegramMessenger/TinyASR/blob/main/models/ar.tzf.gz">النموذج العربي</a>
+    أنّه يجمع الفصحى و<a href="https://github.com/dkaraush/tinyasr/blob/39021c5372df3d311c9968583c60331e03ab097b/web/index.html#L287">١١ لهجة عربية</a>
+    في ملفّ واحد يبلغ حجمه المضغوط <bdi>29.8 MiB</bdi> تقريبًا. ويسهم تكميم أوزانه إلى أربعة بتّات
+    (<bdi>INT4</bdi>) في صغر حجمه.</p>
+    <p>في «ورقة» نستخدم إعداد الفصحى. عند أول طلب للإملاء، يحمّل المتصفّح النموذج ويشغّله محليًا
+    باستخدام <bdi>WebAssembly</bdi>، فيبقى التسجيل على جهازك دون إرساله إلى أيّ خادم.</p>
+  </section>
+  <section>
+    <h2>التراخيص والشيفرة المصدرية</h2>
+    <p>يخضع النموذج ومحرّك <a href="https://github.com/dkaraush/tinyasr"><bdi>TinyASR</bdi></a>
+    لرخصة <a href="../asr/COPYING.txt"><bdi>GPL</bdi> الإصدار الثالث</a> أو أحدث.
+    ونستخدم <a href="../asr/Silero-LICENSE.txt"><bdi>Silero VAD</bdi></a> لكشف الكلام بموجب رخصة <bdi>MIT</bdi>.</p>
+    <p>يخضع إصدار «ورقة» المدمج مع الإملاء الصوتي لشروط <bdi>GPL 3.0</bdi>.
+    عند إعادة توزيعه، أتح الشيفرة المصدرية المقابلة واحتفظ بإشعارات حقوق المؤلف.</p>
+    <p><a href="../asr/README.md">تفاصيل الإصدار</a> · <a href="../asr/tinyasr-source.zip" download>تنزيل مصدر المحرّك</a> ·
+    <a href="../asr/asr.js">شيفرة الإملاء</a> · <a href="../asr/worker.js">معالجة التسجيل</a></p>
+  </section>
+</main>
+</html>
