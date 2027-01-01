@@ -195,6 +195,89 @@ final class ArabicExtendedTest extends TestCase
         ];
     }
 
+    /** @dataProvider gregorianMonthNames */
+    public function testParsesEveryGregorianMonthName($name, $month): void
+    {
+        $this->assertSame(gmmktime(0, 0, 0, $month, 15, 2026), $this->arabic->strtotime("15 $name 2026", 1783506600));
+    }
+
+    public static function gregorianMonthNames(): array
+    {
+        $names = [
+            1 => ['يناير', 'كانون ثاني', 'كانون الثاني'],
+            2 => ['فبراير', 'شباط'],
+            3 => ['مارس', 'آذار', 'اذار'],
+            4 => ['أبريل', 'إبريل', 'ابريل', 'نيسان'],
+            5 => ['مايو', 'أيار', 'ايار'],
+            6 => ['يونيو', 'حزيران'],
+            7 => ['يوليو', 'تموز'],
+            8 => ['أغسطس', 'اغسطس', 'آب', 'اب'],
+            9 => ['سبتمبر', 'أيلول', 'ايلول'],
+            10 => ['أكتوبر', 'اكتوبر', 'تشرين أول', 'تشرين الأول', 'تشرين الاول'],
+            11 => ['نوفمبر', 'تشرين ثاني', 'تشرين الثاني'],
+            12 => ['ديسمبر', 'كانون أول', 'كانون الأول', 'كانون الاول'],
+        ];
+
+        $cases = [];
+
+        foreach ($names as $month => $list) {
+            foreach ($list as $name) {
+                $cases[$name] = [$name, $month];
+            }
+        }
+
+        return $cases;
+    }
+
+    /** @dataProvider wordsThatContainAShorterWord */
+    public function testShortWordsAreNotFoundInsideLongerOnes($text, $expected): void
+    {
+        // Wednesday 8 July 2026, 10:30
+        $this->assertSame($expected, gmdate('Y-m-d H:i', $this->arabic->strtotime($text, 1783506600)));
+    }
+
+    public static function wordsThatContainAShorterWord(): array
+    {
+        return [
+            'one day' => ['بعد يوم', '2026-07-09 10:30'],
+            'after two days' => ['بعد يومين', '2026-07-10 10:30'],
+            'two days ago' => ['منذ يومين', '2026-07-06 10:30'],
+            'two days, nominative' => ['يومان', '2026-07-10 10:30'],
+            'a week and two days' => ['بعد أسبوع ويومين', '2026-07-17 10:30'],
+            'weekday, day and month' => ['الأحد 20 سبتمبر 2026', '2026-09-20 00:00'],
+            'Saturday' => ['السبت القادم', '2026-07-11 00:00'],
+            'coming Thursday' => ['الخميس المقبل', '2026-07-09 00:00'],
+            'yesterday' => ['أمس', '2026-07-07 00:00'],
+            'yesterday, other word' => ['البارحة', '2026-07-07 00:00'],
+        ];
+    }
+
+    /** @dataProvider unitWordsUsedAsLabels */
+    public function testUnitWordsBeforeADateOrATimeAddNothing($text, $expected): void
+    {
+        // Wednesday 8 July 2026, 10:30
+        $this->assertSame($expected, gmdate('Y-m-d H:i', $this->arabic->strtotime($text, 1783506600)));
+    }
+
+    public static function unitWordsUsedAsLabels(): array
+    {
+        return [
+            'month and year' => ['شهر مايو 2026', '2026-05-01 00:00'],
+            'day, month and year' => ['15 من شهر تشرين الأول 2026', '2026-10-15 00:00'],
+            'weekday' => ['يوم الخميس', '2026-07-09 00:00'],
+            'next weekday' => ['يوم الأربعاء القادم', '2026-07-15 00:00'],
+            'weekday and date' => ['يوم الأحد 20 سبتمبر 2026', '2026-09-20 00:00'],
+            'date' => ['يوم 15 مارس 2026', '2026-03-15 00:00'],
+            'date with both words' => ['يوم 15 من شهر مارس 2026', '2026-03-15 00:00'],
+            'time' => ['الساعة 3 مساء', '2026-07-08 15:00'],
+            'date and time' => ['يوم الخميس الساعة 14:30', '2026-07-09 14:30'],
+            'still one month' => ['بعد شهر', '2026-08-08 10:30'],
+            'still one day' => ['قبل يوم', '2026-07-07 10:30'],
+            'still one hour' => ['بعد ساعة 5 دقائق', '2026-07-08 11:35'],
+            'the day before a weekday' => ['قبل يوم الخميس', '2026-07-08 00:00'],
+        ];
+    }
+
     public function testHundredMinutesKeepTheSpellingOfMinute(): void
     {
         $this->assertSame('%d دقيقة', $this->arabic->arPlural('دقيقة', 100));

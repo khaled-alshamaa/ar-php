@@ -36,6 +36,10 @@
         "replace": "next"
       },
       {
+        "search": "مقبل",
+        "replace": "next"
+      },
+      {
         "search": "سابق",
         "replace": "last"
       },
@@ -85,6 +89,10 @@
       },
       {
         "search": "يومين",
+        "replace": "2 days"
+      },
+      {
+        "search": "يومان",
         "replace": "2 days"
       },
       {

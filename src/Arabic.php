@@ -82,10 +82,7 @@ class Arabic
     private $arMaleNames = [];
 
     /** @var array<string> */
-    private $strToTimeSearch = [];
-
-    /** @var array<string> */
-    private $strToTimeReplace = [];
+    private $strToTimeWords = [];
 
     /** @var array<string> */
     private $hj = [];
@@ -882,17 +879,21 @@ class Arabic
         if ($this->arStrToTimeLoad === false) {
             $this->arDateInit();
 
-            $this->strToTimeSearch  = $this->___lines('strtotime_search.txt');
-            $this->strToTimeReplace = $this->___lines('strtotime_replace.txt');
+            $this->strToTimeWords = array_combine(
+                $this->strToTimeLetters($this->___lines('strtotime_search.txt')),
+                $this->___lines('strtotime_replace.txt')
+            );
 
             foreach ($this->arDateJSON['ar_hj_month'] as $month) {
                 $this->hj[] = (string)$month;
             }
 
             $this->strToTimePatterns[] = '/َ|ً|ُ|ٌ|ِ|ٍ|ْ|ّ/';
+            $this->strToTimePatterns[] = '/(?<!بعد |قبل |منذ )الساع(?:ة|ه)\s+(?=[0-9])/';
             $this->strToTimePatterns[] = '/\s*ال(\S{3,})\s+ال(\S{3,})/';
             $this->strToTimePatterns[] = '/\s*ال(\S{3,})/';
 
+            $this->strToTimeReplacements[] = '';
             $this->strToTimeReplacements[] = '';
             $this->strToTimeReplacements[] = ' \\2 \\1';
             $this->strToTimeReplacements[] = ' \\1';
@@ -1390,11 +1391,30 @@ class Arabic
         }
 
         $text    = preg_replace($this->strToTimePatterns, $this->strToTimeReplacements, $text);
-        $text    = str_replace($this->strToTimeSearch, $this->strToTimeReplace, $text);
+        // strtr() takes the longest word first, so اب (August) is not found inside ابريل (April).
+        $text    = strtr($this->strToTimeLetters($text), $this->strToTimeWords);
         $pattern = '[ابتثجحخدذرزسشصضطظعغفقكلمنهوي]';
         $text    = preg_replace("/$pattern/", '', $text);
 
+        // In "شهر مايو" and "يوم الخميس" the first word is a label, not one more month or day.
+        $month   = '(?:january|february|march|april|may|june|july|august|september|october|november|december)';
+        $weekday = '(?:(?:next|last) +)?(?:satur|sun|mon|tues|wednes|thurs|fri)day';
+        $date    = "[0-9]{1,2} +(?:1 month +)?$month";
+        $text    = preg_replace("/(?<![+-] )1 (?:month +(?=$month)|day +(?=$weekday|$date))/", '', $text);
+
         return strtotime($text, $now);
+    }
+
+    /**
+     * Unify the letters that strtotime() treats as the same.
+     *
+     * @param string|array<string> $text Text or list of words.
+     *
+     * @return string|array<string> The same text or list with unified letters.
+     */
+    private function strToTimeLetters($text)
+    {
+        return str_replace(['أ', 'إ', 'آ', 'ة'], ['ا', 'ا', 'ا', 'ه'], $text);
     }
 
     /////////////////////////////////////// Mktime ////////////////////////////////////////////////
