@@ -4614,19 +4614,35 @@ class Arabic
         preg_match_all("/[^\.\n\،\؛\,\;](.+?)[\.\n\،\؛\,\;]/u", $stemStr, $sentences);
         $_stemmedSentences = $sentences[0];
 
-        $wordRanks = $this->arSummaryRankWords($stemStr);
+        $wordRanks  = $this->arSummaryRankWords($stemStr);
+        $wholeWords = [];
 
         if ($keywords) {
             $keywords = $this->arNormalize($keywords);
-            $keywords = $this->arDraftStem($keywords);
+            $keywords = strtr($keywords, array_fill_keys($this->arSeparators, ' '));
             $words    = explode(' ', $keywords);
 
+            $commonWords = $this->arNormalize(implode(' ', $this->arSummaryCommonWords));
+            $commonWords = array_merge(['', 'و'], preg_split('/\s+/u', $commonWords));
+
             foreach ($words as $word) {
-                $wordRanks[$word] = 1000;
+                $stem = $this->arDraftStem($word);
+
+                if (mb_strlen($stem) > 1) {
+                    $wordRanks[$stem] = 1000;
+                } elseif (!in_array($word, $commonWords, true)) {
+                    // Too little is left of words like الإسلام and اليمن to find them by their stem.
+                    $wholeWords[] = preg_quote(preg_replace('/^ال(?=\pL{3})/u', '', $word), '/');
+                }
             }
         }
 
-        $sentencesRanks          = $this->arSummaryRankSentences($_sentences, $_stemmedSentences, $wordRanks);
+        // The whole words can have ال and the letters that are written joined to them (و ف ب ك ل).
+        $pattern = $wholeWords
+            ? '/(?<![\pL\pN])[وف]?(?:[بك]?ال|لل|[بل])?(?:' . implode('|', $wholeWords) . ')(?![\pL\pN])/u'
+            : '';
+
+        $sentencesRanks          = $this->arSummaryRankSentences($_sentences, $_stemmedSentences, $wordRanks, $pattern);
         list($sentences, $ranks) = $sentencesRanks;
         $minRank                 = $this->arSummaryMinAcceptedRank($sentences, $ranks, $int, $maxChars);
         $totalSentences          = count($ranks);
@@ -4806,12 +4822,13 @@ class Arabic
      * @param array<string> $sentences        Sentences of the input Arabic document as an array
      * @param array<string> $stemmedSentences Stemmed sentences of the input Arabic document as an array
      * @param array<int>    $arr              Words ranks array (word as an index and value refer to the word frequency)
+     * @param string        $pattern          Regex of the keywords to find in the sentences themselves (may be empty)
      *
      * @return array<int, array<int, float|int|string>> Two dimension array, first item is an array of document
      *                                        sentences, second item is an array of ranks of document sentences.
      * @author Khaled Al-Sham'aa <khaled@ar-php.org>
      */
-    private function arSummaryRankSentences($sentences, $stemmedSentences, $arr)
+    private function arSummaryRankSentences($sentences, $stemmedSentences, $arr, $pattern)
     {
         $this->arSummaryInit();
 
@@ -4867,6 +4884,10 @@ class Arabic
                     if (isset($arr[$word])) {
                         $totalWordsRank += $arr[$word];
                     }
+                }
+
+                if ($pattern) {
+                    $totalWordsRank += 1000 * preg_match_all($pattern, $this->arNormalize($sentence));
                 }
 
                 $wordsRank     = $totalWordsRank / $totalWords;

@@ -307,6 +307,80 @@ final class ArabicExtendedTest extends TestCase
         );
     }
 
+    /** @dataProvider summaryKeywordProvider */
+    public function testSummaryFindsTheKeyword(string $keyword, string $sentence): void
+    {
+        $text = $this->summaryText();
+        $this->assertStringNotContainsString($sentence, $this->arabic->arSummary($text, '', 1, 2, 1));
+        $this->assertStringContainsString($sentence, $this->arabic->arSummary($text, $keyword, 1, 2, 1));
+        $this->assertStringContainsString($sentence, $this->arabic->arSummary($text, $keyword, 20, 1, 1));
+        $this->assertStringContainsString("<mark> $sentence", $this->arabic->arSummary($text, $keyword, 1, 2, 2));
+    }
+
+    public static function summaryKeywordProvider(): array
+    {
+        $yemen    = 'زار الوفد موانئ اليمن';
+        $islam    = 'درس الباحث تاريخ الفنون';
+        $nato     = 'انضمت فنلندا رسميا';
+        $teaching = 'خصصت الوزارة ميزانية';
+        $farming  = 'عرض المزارعون محاصيل';
+
+        return [
+            'no letter left'        => ['اليمن', $yemen],
+            'without ال'            => ['يمن', $yemen],
+            'joined و and ال'       => ['الإسلام', $islam],
+            'without hamza'         => ['الاسلام', $islam],
+            'with diacritics'       => ['الإِسْلَام', $islam],
+            'English'               => ['NATO', $nato],
+            'joined لل'             => ['التعليم', $teaching],
+            'with a stop word'      => ['السلع في اليمن', $yemen],
+            'comma after the word'  => ['اليمن، الجزائر', $yemen],
+            'space after the word'  => ['اليمن ', $yemen],
+            'found by its stem'     => ['الزراعة', $farming],
+        ];
+    }
+
+    public function testSummaryFindsEachOfSeveralKeywords(): void
+    {
+        foreach (['اليمن الإسلام', 'اليمن، الإسلام', 'الإسلام و اليمن'] as $keywords) {
+            $summary = $this->arabic->arSummary($this->summaryText(), $keywords, 2, 2, 1);
+            $this->assertStringContainsString('موانئ اليمن', $summary);
+            $this->assertStringContainsString('والإسلام', $summary);
+        }
+    }
+
+    /** @dataProvider summaryUnknownKeywordProvider */
+    public function testSummaryIsNotChangedByAKeywordThatIsNotInTheText(string $keyword): void
+    {
+        $text = $this->summaryText();
+        $this->assertSame(
+            $this->arabic->arSummary($text, '', 20, 1, 1),
+            $this->arabic->arSummary($text, $keyword, 20, 1, 1)
+        );
+    }
+
+    public static function summaryUnknownKeywordProvider(): array
+    {
+        return [
+            'not in the text'      => ['السينما'],
+            'part of another word' => ['اليم'],
+            'only a stop word'     => ['في'],
+            'only spaces'          => ['  '],
+        ];
+    }
+
+    private function summaryText(): string
+    {
+        return 'ربح فريق القدس مباراة كرة القدم ضد فريق بغداد بعد مباراة قوية جدا. '
+            . 'زار الوفد موانئ اليمن قبل رحلته الطويلة نحو بحر العرب برفقة خبراء. '
+            . 'درس الباحث تاريخ الفنون والإسلام ضمن رسالة قدمها بجامعة دمشق قبل عقد. '
+            . 'انضمت فنلندا رسميا نحو حلف NATO بعد مفاوضات قصيرة جرت بمدينة بروكسل. '
+            . 'خصصت الوزارة ميزانية كبيرة للتعليم وبناء مدارس جديدة بالقرى البعيدة. '
+            . 'عرض المزارعون محاصيل القمح والشعير بمعرض زراعي كبير قرب حدود المدينة. '
+            . 'فتح متحف قديم بحي عمالي فقير. غرق عامل صيد قرب جزر بعيدة. '
+            . 'يحتفل جمهور فريق القدس بفوز فريق كرة القدم بعد مباراة فريق بغداد.';
+    }
+
     public function testGlyphJoiningRaisesNoDeprecationsOnMixedScriptText(): void
     {
         // PHP 8.5 deprecates ord() on a string that is not exactly one byte long.
