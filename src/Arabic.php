@@ -1389,6 +1389,8 @@ class Arabic
             $fix = $this->mktimeCorrection($i + 1, $y);
             return $this->mktime(0, 0, 0, $i + 1, $d, $y, $fix);
         }
+		
+		$text = preg_replace('/\s+/', ' ', trim($text));
 
         $text    = preg_replace($this->strToTimePatterns, $this->strToTimeReplacements, $text);
         // strtr() takes the longest word first, so اب (August) is not found inside ابريل (April).
