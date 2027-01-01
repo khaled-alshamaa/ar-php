@@ -51,7 +51,9 @@
 
 * Fixed prayer time calculations in `getPrayTime()` by correcting solar angle normalization, Asr calculations when the sun is north of the observer at noon, and minute rounding. Also fixed calculations for dates before 2000. Thanks to [alialrikabi313](https://github.com/alialrikabi313) for [PR #100](https://github.com/khaled-alshamaa/ar-php/pull/100) and [PR #101](https://github.com/khaled-alshamaa/ar-php/pull/101).
 
-* Added an experimental browser-based [Arabic OCR/TTS example](https://khaled-alshamaa.github.io/ar-php/ocr/) using Waraqa model for OCR, Tashkeel Kitab for diacritization, and Tiny-Voca for text-to-speech, all running locally through ONNX Runtime Web.
+* Fixed Arabic date and time parsing in `strtotime()` by prioritizing longer matching words, improving the handling of month names, weekdays and relative time expressions, and normalizing whitespace. Thanks to [alialrikabi313](https://github.com/alialrikabi313) for [PR #103](https://github.com/khaled-alshamaa/ar-php/pull/103).
+
+* Added [وَصْل (Wasl)](https://khaled-alshamaa.github.io/ar-php/ocr/), an experimental Arabic language technology lab integrating optical character recognition (Waraqa OCR), speech recognition (Telegram TinyASR), automatic diacritization (Tashkeel Kitab), and text-to-speech (Tiny-Voca), all running locally in the browser using ONNX Runtime Web, with offline support.
 
 * Reduced the size of Arabic sentiment model through one-decimal quantization and compact stem encoding, and updated dual-root scoring to use a finite-state machine.
 
