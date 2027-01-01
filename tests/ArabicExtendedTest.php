@@ -369,6 +369,33 @@ final class ArabicExtendedTest extends TestCase
         ];
     }
 
+    public function testSummaryHasTheRequestedNumberOfSentences(): void
+    {
+        $text = $this->summaryText();
+
+        // The text has nine sentences, and all of them are long enough to be ranked.
+        foreach ([0, 1, 2, 3, 5, 8, 9, 20] as $number) {
+            $expected = min($number, 9);
+            foreach (['', 'اليمن', 'الزراعة'] as $keyword) {
+                $summary     = $this->arabic->arSummary($text, $keyword, $number, 2, 1);
+                $highlighted = $this->arabic->arSummary($text, $keyword, $number, 2, 2);
+                $this->assertSame($expected, substr_count($summary, '.'));
+                $this->assertSame($expected, substr_count($highlighted, '<mark>'));
+            }
+        }
+    }
+
+    public function testSummaryTakesTheEarlierOfTwoEqualSentences(): void
+    {
+        $sentence = 'فتح متحف قديم بحي شعبي فقير.';
+        $text     = "$sentence $sentence $sentence";
+        $this->assertSame("$sentence $sentence", $this->arabic->arSummary($text, '', 2, 2, 1));
+        $this->assertSame(
+            "<mark>$sentence</mark><mark> $sentence</mark> $sentence",
+            $this->arabic->arSummary($text, '', 2, 2, 2)
+        );
+    }
+
     private function summaryText(): string
     {
         return 'ربح فريق القدس مباراة كرة القدم ضد فريق بغداد بعد مباراة قوية جدا. '

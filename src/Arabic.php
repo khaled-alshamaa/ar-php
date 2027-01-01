@@ -4601,8 +4601,6 @@ class Arabic
 
             $maxChars = round($int * $totalChars / 100);
             $int      = round($int * $totalSentences / 100);
-        } else {
-            $maxChars = 99999;
         }
 
         $summary = '';
@@ -4644,11 +4642,16 @@ class Arabic
 
         $sentencesRanks          = $this->arSummaryRankSentences($_sentences, $_stemmedSentences, $wordRanks, $pattern);
         list($sentences, $ranks) = $sentencesRanks;
-        $minRank                 = $this->arSummaryMinAcceptedRank($sentences, $ranks, $int, $maxChars);
         $totalSentences          = count($ranks);
 
+        if ($mode == 1) {
+            $minRank = $this->arSummaryMinAcceptedRank($sentences, $ranks, $int, $maxChars);
+        } else {
+            $topSentences = $this->arSummaryTopSentences($ranks, $int);
+        }
+
         for ($i = 0; $i < $totalSentences; $i++) {
-            $selected = $ranks[$i] >= $minRank;
+            $selected = $mode == 1 ? $ranks[$i] >= $minRank : isset($topSentences[$i]);
             if ($output == 1) {
                 if ($selected) {
                     $summary .= ' ' . $sentences[$i];
@@ -4945,6 +4948,23 @@ class Arabic
         }
 
         return $minRank;
+    }
+
+    /**
+     * Find the sentences with the highest ranks. When two ranks are equal, the earlier sentence comes first.
+     *
+     * @param array<int|float> $ranks Sentence ranks
+     * @param integer          $int   Number of sentences you need to include in your summary
+     *
+     * @return array<int, int> Associated array where the positions of the chosen sentences are the keys
+     */
+    private function arSummaryTopSentences($ranks, $int)
+    {
+        $positions = array_keys($ranks);
+
+        array_multisort($ranks, SORT_DESC, SORT_NUMERIC, $positions, SORT_ASC);
+
+        return array_flip(array_slice($positions, 0, max(0, (int)$int)));
     }
 
     /**
