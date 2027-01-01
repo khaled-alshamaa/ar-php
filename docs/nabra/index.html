@@ -30,6 +30,10 @@
         padding: 1em; overflow-x: auto; font: 14px/1.65 monospace; margin: .7rem 0; }
     footer { border-top: 1px solid #cadbd7; margin-top: 2rem; padding-top: 1rem; font-size: .88rem; }
     @media (max-width: 520px) { body { margin: 1rem auto; } pre { font-size: 12px; } }
+    details { margin-top: 1rem; padding: .65rem 1rem; background: #f1f7f5; border-radius: 10px; }
+    summary { cursor: pointer; color: #12675d; font-weight: 600; }
+    details ol { padding-inline-start: 1.4em; margin: .65rem 0; }
+    details li + li { margin-top: .6rem; }
 </style>
 </head>
 <body>
@@ -38,6 +42,15 @@
     <div>خط عربي يستشعر نبرة كلماتك.</div>
     <small dir="ltr">An Arabic Sentiment-Aware OpenType Font by Ar-PHP</small>
 </header>
+
+<section>
+    <h2>مصدر الإلهام</h2>
+    <p>استلهمتُ فكرة خطّ «نبرة» من تجارب الصديق علي فاضل في توظيف خطوط <bdi>OpenType</bdi> في
+    <a href="https://tashkeel-kitab.ieasybooks.com/" target="_blank" rel="noopener">تشكيل النصوص تلقائيًا</a>،
+    و<a href="https://poetry-kitab.ieasybooks.com/" target="_blank" rel="noopener">تحديد بحور الشعر وكشف كسر الوزن</a>،
+    و<a href="https://afaf-kitab.ieasybooks.com/" target="_blank" rel="noopener">حجب الألفاظ المسيئة</a>.
+    ومن هنا جاء السؤال، هل يمكن للخطّ أيضًا أن يحلّل مشاعر النص العربي؟</p>
+</section>
 
 <form onsubmit="event.preventDefault(); checkSentiment()">
     <input id="color" type="checkbox" checked>
@@ -83,6 +96,19 @@ if (score !== null) {
 اشتق خط نبرة من 
 <a href="../ar_sentiment.html" target="_blank">نموذج تحليل المشاعر</a>
 في مشروع PHP واللغة العربية. ولغياب العمليات الحسابية ومحدودية بنى التحكم في OpenType GSUB، أعيدت صياغة خوارزمية إيجاد الجذر الثنائي لتكون Finite-State Machine، مع تكميم الأوزان وتحويلها إلى أعداد صحيحة وحصر مداها ومجموعها التراكمي.</p>
+
+<details>
+    <summary>كيف يحسب «نبرة» درجة المشاعر دون عمليات حسابية؟</summary>
+    <p>تسمح قواعد <bdi>GSUB</bdi> باستبدال شكل حرف بآخر بحسب سياقه. استثمرنا هذه الخاصية لتمثيل كلّ خطوة من خطوات التحليل برمز وسيط داخل الخطّ.</p>
+    <ol>
+        <li><strong>استخراج الجذر الثنائي.</strong> أعدنا صياغة الخوارزمية على هيئة آلة حالات منتهية
+        (<bdi>Finite-State Machine</bdi>). يعبّر كلّ رمز عن حالة تختصر ما قرأناه من الكلمة، ويحدّد الحرف التالي الانتقال إلى حالة جديدة حتى نصل إلى الجذر الثنائي.</li>
+        <li><strong>تكميم الأوزان.</strong> قرّبنا وزن كلّ جذر إلى منزلة عشرية واحدة وضربناه في عشرة، فتحوّل مثلًا الوزن <bdi>0.53</bdi> إلى <bdi>5</bdi>. وحدّدنا نطاق الأوزان وحصرنا المجموع التراكمي بين <bdi>−30</bdi> و<bdi>+30</bdi>، فأصبح بالإمكان تمثيله بـ٦١ حالة فقط.</li>
+        <li><strong>الجمع بالاستبدال.</strong> حسبنا النتائج مسبقًا عند بناء الخطّ. فإذا كانت الدرجة الحالية <bdi>3</bdi> ووزن الكلمة التالية <bdi>+5</bdi>، تستبدل القاعدة رمز الدرجة <bdi>3</bdi> برمز الدرجة <bdi>8</bdi>. وإذا تجاوز المجموع أحد الحدّين، نثبّته عند ذلك الحدّ.</li>
+        <li><strong>توليد القواعد.</strong> استعنا بالذكاء الصنعي في كتابة برنامج يولّد قواعد الاستبدال بصيغة <bdi>FEA</bdi> لهذه الانتقالات، ثم أدرجناها في جداول <bdi>GSUB</bdi> عند بناء الخطّ.</li>
+    </ol>
+    <p>عند عرض النص، ينفّذ محرّك الخطوط هذه القواعد لتحديد لون العبارة. ويمكن للتابع <bdi><code>readNabra()</code></bdi> قراءة الدرجة الرقمية حتى عند إيقاف التلوين.</p>
+</details>
 
 </main>
 <footer>
