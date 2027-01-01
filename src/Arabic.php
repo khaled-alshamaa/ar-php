@@ -82,10 +82,7 @@ class Arabic
     private $arMaleNames = [];
 
     /** @var array<string> */
-    private $strToTimeSearch = [];
-
-    /** @var array<string> */
-    private $strToTimeReplace = [];
+    private $strToTimeWords = [];
 
     /** @var array<string> */
     private $hj = [];
@@ -882,8 +879,10 @@ class Arabic
         if ($this->arStrToTimeLoad === false) {
             $this->arDateInit();
 
-            $this->strToTimeSearch  = $this->___lines('strtotime_search.txt');
-            $this->strToTimeReplace = $this->___lines('strtotime_replace.txt');
+            $this->strToTimeWords = array_combine(
+                $this->strToTimeLetters($this->___lines('strtotime_search.txt')),
+                $this->___lines('strtotime_replace.txt')
+            );
 
             foreach ($this->arDateJSON['ar_hj_month'] as $month) {
                 $this->hj[] = (string)$month;
@@ -1390,11 +1389,24 @@ class Arabic
         }
 
         $text    = preg_replace($this->strToTimePatterns, $this->strToTimeReplacements, $text);
-        $text    = str_replace($this->strToTimeSearch, $this->strToTimeReplace, $text);
+        // strtr() takes the longest word first, so اب (August) is not found inside ابريل (April).
+        $text    = strtr($this->strToTimeLetters($text), $this->strToTimeWords);
         $pattern = '[ابتثجحخدذرزسشصضطظعغفقكلمنهوي]';
         $text    = preg_replace("/$pattern/", '', $text);
 
         return strtotime($text, $now);
+    }
+
+    /**
+     * Unify the letters that strtotime() treats as the same.
+     *
+     * @param string|array<string> $text Text or list of words.
+     *
+     * @return string|array<string> The same text or list with unified letters.
+     */
+    private function strToTimeLetters($text)
+    {
+        return str_replace(['أ', 'إ', 'آ', 'ة'], ['ا', 'ا', 'ا', 'ه'], $text);
     }
 
     /////////////////////////////////////// Mktime ////////////////////////////////////////////////

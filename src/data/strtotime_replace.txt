@@ -6,6 +6,7 @@
 next
 next
 next
+next
 last
 last
 last
@@ -18,6 +19,7 @@ days
 2 hours
 hours
 1 minute
+2 days
 2 days
 2 minutes
 2 minutes
