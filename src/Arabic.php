@@ -889,9 +889,11 @@ class Arabic
             }
 
             $this->strToTimePatterns[] = '/َ|ً|ُ|ٌ|ِ|ٍ|ْ|ّ/';
+            $this->strToTimePatterns[] = '/(?<!بعد |قبل |منذ )الساع(?:ة|ه)\s+(?=[0-9])/';
             $this->strToTimePatterns[] = '/\s*ال(\S{3,})\s+ال(\S{3,})/';
             $this->strToTimePatterns[] = '/\s*ال(\S{3,})/';
 
+            $this->strToTimeReplacements[] = '';
             $this->strToTimeReplacements[] = '';
             $this->strToTimeReplacements[] = ' \\2 \\1';
             $this->strToTimeReplacements[] = ' \\1';
@@ -1393,6 +1395,12 @@ class Arabic
         $text    = strtr($this->strToTimeLetters($text), $this->strToTimeWords);
         $pattern = '[ابتثجحخدذرزسشصضطظعغفقكلمنهوي]';
         $text    = preg_replace("/$pattern/", '', $text);
+
+        // In "شهر مايو" and "يوم الخميس" the first word is a label, not one more month or day.
+        $month   = '(?:january|february|march|april|may|june|july|august|september|october|november|december)';
+        $weekday = '(?:(?:next|last) +)?(?:satur|sun|mon|tues|wednes|thurs|fri)day';
+        $date    = "[0-9]{1,2} +(?:1 month +)?$month";
+        $text    = preg_replace("/(?<![+-] )1 (?:month +(?=$month)|day +(?=$weekday|$date))/", '', $text);
 
         return strtotime($text, $now);
     }

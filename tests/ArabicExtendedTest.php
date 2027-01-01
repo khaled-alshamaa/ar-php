@@ -252,6 +252,32 @@ final class ArabicExtendedTest extends TestCase
         ];
     }
 
+    /** @dataProvider unitWordsUsedAsLabels */
+    public function testUnitWordsBeforeADateOrATimeAddNothing($text, $expected): void
+    {
+        // Wednesday 8 July 2026, 10:30
+        $this->assertSame($expected, gmdate('Y-m-d H:i', $this->arabic->strtotime($text, 1783506600)));
+    }
+
+    public static function unitWordsUsedAsLabels(): array
+    {
+        return [
+            'month and year' => ['شهر مايو 2026', '2026-05-01 00:00'],
+            'day, month and year' => ['15 من شهر تشرين الأول 2026', '2026-10-15 00:00'],
+            'weekday' => ['يوم الخميس', '2026-07-09 00:00'],
+            'next weekday' => ['يوم الأربعاء القادم', '2026-07-15 00:00'],
+            'weekday and date' => ['يوم الأحد 20 سبتمبر 2026', '2026-09-20 00:00'],
+            'date' => ['يوم 15 مارس 2026', '2026-03-15 00:00'],
+            'date with both words' => ['يوم 15 من شهر مارس 2026', '2026-03-15 00:00'],
+            'time' => ['الساعة 3 مساء', '2026-07-08 15:00'],
+            'date and time' => ['يوم الخميس الساعة 14:30', '2026-07-09 14:30'],
+            'still one month' => ['بعد شهر', '2026-08-08 10:30'],
+            'still one day' => ['قبل يوم', '2026-07-07 10:30'],
+            'still one hour' => ['بعد ساعة 5 دقائق', '2026-07-08 11:35'],
+            'the day before a weekday' => ['قبل يوم الخميس', '2026-07-08 00:00'],
+        ];
+    }
+
     public function testHundredMinutesKeepTheSpellingOfMinute(): void
     {
         $this->assertSame('%d دقيقة', $this->arabic->arPlural('دقيقة', 100));
