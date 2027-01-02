@@ -516,6 +516,65 @@ final class ArabicExtendedTest extends TestCase
         $this->assertSame("ab\ncd", $this->arabic->utf8Glyphs('ab cd', 4, false));
     }
 
+    public function testGlyphNumbersReadFromLeftToRightInsideArabicText(): void
+    {
+        // In display order, two joined behs are final beh followed by initial beh.
+        $joined = "\u{FE90}\u{FE91}";
+
+        // number as typed => [printed with $hindo = false, printed with $hindo = true]
+        $numbers = [
+            '15'           => ['15', '١٥'],
+            '١٥'           => ['١٥', '١٥'],
+            '1,150.50'     => ['1,150.50', '١,١٥٠.٥٠'],
+            '١٬١٥٠٫٥٠'     => ['١٬١٥٠٫٥٠', '١٬١٥٠٫٥٠'],
+            '0.75'         => ['0.75', '٠.٧٥'],
+            '٠٫٧٥'         => ['٠٫٧٥', '٠٫٧٥'],
+            '2026/12/31'   => ['2026/12/31', '٢٠٢٦/١٢/٣١'],
+            '٢٠٢٦/١٢/٣١'   => ['٢٠٢٦/١٢/٣١', '٢٠٢٦/١٢/٣١'],
+            '10:30'        => ['10:30', '١٠:٣٠'],
+            '١٠:٣٠:٤٥'     => ['١٠:٣٠:٤٥', '١٠:٣٠:٤٥'],
+            '3/4'          => ['3/4', '٣/٤'],
+            '٣/٤'          => ['٣/٤', '٣/٤'],
+            // The percent sign follows the number, so it is printed on its left.
+            '15%'          => ['%15', '%١٥'],
+            '١٥٪'          => ['٪١٥', '٪١٥'],
+            '12.5%'        => ['%12.5', '%١٢.٥'],
+            '١٢٫٥٪'        => ['٪١٢٫٥', '٪١٢٫٥'],
+        ];
+
+        foreach ($numbers as $number => $printed) {
+            foreach ([false, true] as $hindo) {
+                $expected = $printed[(int)$hindo];
+
+                $this->assertSame(
+                    "$joined $expected $joined",
+                    $this->arabic->utf8Glyphs("بب $number بب", 50, $hindo)
+                );
+                $this->assertSame("$expected $joined", $this->arabic->utf8Glyphs("بب $number", 50, $hindo));
+            }
+        }
+    }
+
+    public function testGlyphNumbersStopAtPunctuationThatIsNotPartOfThem(): void
+    {
+        $joined = "\u{FE90}\u{FE91}";
+
+        // The end of a sentence or a clause.
+        $this->assertSame("$joined .1.5 $joined", $this->arabic->utf8Glyphs('بب 1.5. بب', 50, false));
+        $this->assertSame("$joined :١٥ $joined", $this->arabic->utf8Glyphs('بب ١٥: بب', 50, false));
+        // Two numbers, not one.
+        $this->assertSame("$joined 20 ,10 $joined", $this->arabic->utf8Glyphs('بب 10, 20 بب', 50, false));
+        $this->assertSame("$joined 20-10 $joined", $this->arabic->utf8Glyphs('بب 10-20 بب', 50, false));
+        $this->assertSame("$joined 20..10 $joined", $this->arabic->utf8Glyphs('بب 10..20 بب', 50, false));
+    }
+
+    public function testGlyphLettersDoNotJoinAcrossANumber(): void
+    {
+        // Two isolated behs, one on each side of the number.
+        $this->assertSame('ب1ب', $this->arabic->utf8Glyphs('ب1ب', 50, false));
+        $this->assertSame('ب١ب', $this->arabic->utf8Glyphs('ب١ب', 50, false));
+    }
+
     public function testGlyphJoiningCanWrapLinesByTheirPrintedWidth(): void
     {
         // Stands in for dompdf's font metrics: every character is one unit wide, a 'W' three.

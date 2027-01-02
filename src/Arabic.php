@@ -3152,6 +3152,10 @@ class Arabic
         $brackets    = $open_range . $close_range;
         $flipped     = $close_range . $open_range;
 
+        // one of these between two digits belongs to the number, as in 1,150.50 and 10:30 and 2026/12/31
+        $digits     = '0123456789٠١٢٣٤٥٦٧٨٩';
+        $separators = '.,:/٫٬';
+
         $_temp = mb_strlen($str);
 
         // split the given string to an array of chars
@@ -3185,8 +3189,13 @@ class Arabic
 
             // if it is a digit, then keep adding it to the number in the correct order from left to right
             // once finish, push it to the output array as a whole number then reset the number value to empty
-            if (is_numeric($crntChar)) {
-                $number = $crntChar . $number;
+            if (
+                strpos($digits, $crntChar) !== false
+                || ($number !== '' && $i > 0 && strpos($separators, $crntChar) !== false
+                    && strpos($digits, $chars[$i - 1]) !== false)
+            ) {
+                $number   = $crntChar . $number;
+                $nextChar = $crntChar;
                 continue;
             } elseif (strlen($number) > 0) {
                 $output .= $number;
