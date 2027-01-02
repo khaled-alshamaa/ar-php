@@ -46,7 +46,7 @@ For noisy or out-of-domain data, use a labeled validation set, report class-spec
 
 ## Extractive summarization and keyword extraction
 
-`arSummary($str, $keywords, $int, $mode, $output)` returns selected sentences or marked-up source text. **In the reviewed implementation** mode `1` means percentage of source sentences/characters, mode `2` means number of sentences (PHPDoc has these reversed). Output `1` is text summary, `2` is HTML-highlighted text with `<mark>`. Keywords are optional in meaning but required as an argument; use `''` for general summary. Punctuation and line breaks affect segmentation; ranking ties and limits can affect output length. It is not generative summarization. Retain the full original for retrieval and verify important information against it.
+`arSummary($str, $keywords, $int, $mode, $output)` returns selected sentences or marked-up source text. **In the reviewed implementation** mode `1` means percentage of source sentences/characters, mode `2` means number of sentences (PHPDoc has these reversed). Output `1` is text summary, `2` is HTML-highlighted text with `<mark>`. Keywords are optional in meaning but required as an argument; use `''` for general summary. Punctuation and line breaks affect segmentation; in percentage mode, ranking ties and limits can affect output length. It is not generative summarization. Retain the full original for retrieval and verify important information against it.
 
 ```php
 $arabic = new Arabic();
