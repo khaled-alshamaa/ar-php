@@ -53,6 +53,8 @@
 
 * Fixed Arabic date and time parsing in `strtotime()` by prioritizing longer matching words, improving the handling of month names, weekdays and relative time expressions, and normalizing whitespace. Thanks to [alialrikabi313](https://github.com/alialrikabi313) for [PR #103](https://github.com/khaled-alshamaa/ar-php/pull/103).
 
+* Fixed `arSummary()` to correctly match keywords affected by excessive stemming and respect the requested number of sentences, even when multiple sentences have the same rank. Thanks to [alialrikabi313](https://github.com/alialrikabi313) for [PR #104](https://github.com/khaled-alshamaa/ar-php/pull/104).
+
 * Added [وَصْل (Wasl)](https://khaled-alshamaa.github.io/ar-php/ocr/), an experimental Arabic language technology lab integrating optical character recognition (Waraqa OCR), speech recognition (Telegram TinyASR), automatic diacritization (Tashkeel Kitab), and text-to-speech (Tiny-Voca), all running locally in the browser using ONNX Runtime Web, with offline support.
 
 * Reduced the size of Arabic sentiment model through one-decimal quantization and compact stem encoding, and updated dual-root scoring to use a finite-state machine.
