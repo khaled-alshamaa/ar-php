@@ -3153,7 +3153,7 @@ class Arabic
         $flipped     = $close_range . $open_range;
 
         // one of these between two digits belongs to the number, as in 1,150.50 and 10:30 and 2026/12/31
-        $digits     = '0123456789٠١٢٣٤٥٦٧٨٩';
+		$digits     = '0123456789٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹';
         $separators = '.,:/٫٬';
 
         $_temp = mb_strlen($str);

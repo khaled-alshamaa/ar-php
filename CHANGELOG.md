@@ -55,6 +55,8 @@
 
 * Fixed `arSummary()` to correctly match keywords affected by excessive stemming and respect the requested number of sentences, even when multiple sentences have the same rank. Thanks to [alialrikabi313](https://github.com/alialrikabi313) for [PR #104](https://github.com/khaled-alshamaa/ar-php/pull/104).
 
+* Fixed number ordering in `utf8Glyphs()` for digits and numbers containing separators, including decimals, dates, times and fractions. Also fixed incorrect Arabic letter joining across digits (fixes [#102](https://github.com/khaled-alshamaa/ar-php/issues/102)). Thanks to [jahfaliabdulrahman-dev](https://github.com/jahfaliabdulrahman-dev) for [PR #105](https://github.com/khaled-alshamaa/ar-php/pull/105).
+
 * Added [وَصْل (Wasl)](https://khaled-alshamaa.github.io/ar-php/ocr/), an experimental Arabic language technology lab integrating optical character recognition (Waraqa OCR), speech recognition (Telegram TinyASR), automatic diacritization (Tashkeel Kitab), and text-to-speech (Tiny-Voca), all running locally in the browser using ONNX Runtime Web, with offline support.
 
 * Reduced the size of Arabic sentiment model through one-decimal quantization and compact stem encoding, and updated dual-root scoring to use a finite-state machine.
