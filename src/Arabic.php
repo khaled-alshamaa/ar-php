@@ -3153,7 +3153,7 @@ class Arabic
         $flipped     = $close_range . $open_range;
 
         // one of these between two digits belongs to the number, as in 1,150.50 and 10:30 and 2026/12/31
-		$digits     = '0123456789٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹';
+        $digits     = '0123456789٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹';
         $separators = '.,:/٫٬';
 
         $_temp = mb_strlen($str);
@@ -5035,6 +5035,8 @@ class Arabic
         $minAr    = 55424;
         $maxAr    = 55743;
 
+        $persian  = '/\G\xDB[\xB0-\xB9](?:(?:\xD9[\xAB\xAC])?\xDB[\xB0-\xB9])*+(?:\xD9\xAA)?/';
+
         $probAr   = false;
         $arFlag   = false;
         $htmlFlag = false;
@@ -5058,6 +5060,12 @@ class Arabic
             // ignore ! " # $ % & ' ( ) * + , - . / 0 1 2 3 4 5 6 7 8 9 :
             // If it come in the Arabic context
             if ($cDec >= 33 && $cDec <= 58) {
+                continue;
+            }
+
+            // ignore a number in Persian digits (U+06F0 to U+06F9) in the same way, with its ٫ ٬ ٪ if any
+            if (!$probAr && $cDec == 219 && preg_match($persian, $str, $match, 0, $i)) {
+                $i += strlen($match[0]) - 1;
                 continue;
             }
 

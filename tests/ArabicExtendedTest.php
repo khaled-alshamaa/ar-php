@@ -555,6 +555,43 @@ final class ArabicExtendedTest extends TestCase
         }
     }
 
+    public function testGlyphPersianNumbersReadFromLeftToRightInsideArabicText(): void
+    {
+        $joined = "\u{FE90}\u{FE91}";
+
+        $numbers = [
+            '۱۵'         => '۱۵',
+            '۱٬۱۵۰٫۵۰'   => '۱٬۱۵۰٫۵۰',
+            '۲۰۲۶/۱۲/۳۱' => '۲۰۲۶/۱۲/۳۱',
+            '۱۰:۳۰'      => '۱۰:۳۰',
+            '۱۲٫۵٪'      => '٪۱۲٫۵',
+        ];
+
+        foreach ($numbers as $number => $printed) {
+            foreach ([false, true] as $hindo) {
+                $this->assertSame(
+                    "$joined $printed $joined",
+                    $this->arabic->utf8Glyphs("بب $number بب", 50, $hindo)
+                );
+                $this->assertSame("$printed $joined", $this->arabic->utf8Glyphs("بب $number", 50, $hindo));
+            }
+        }
+    }
+
+    public function testPersianDigitsNeitherStartNorEndAnArabicSegment(): void
+    {
+        $text = 'بب ۱۲٫۵ بب';
+
+        $this->assertSame([0, strlen($text)], $this->arabic->arIdentify($text));
+        $this->assertSame([0, 4], $this->arabic->arIdentify('بب abc ۱۲٫۵٪ def'));
+        $this->assertSame([], $this->arabic->arIdentify('۱۲٫۵٪'));
+
+        // A number beside Latin words stays with them.
+        foreach (['abc ۱۲ def', 'abc ۱۲٫۵٪ def', '۱۲. PHP'] as $latin) {
+            $this->assertSame($latin, $this->arabic->utf8Glyphs($latin, 50, false));
+        }
+    }
+
     public function testGlyphNumbersStopAtPunctuationThatIsNotPartOfThem(): void
     {
         $joined = "\u{FE90}\u{FE91}";
